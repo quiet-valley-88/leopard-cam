@@ -510,13 +510,14 @@ async function openCam(){
   vid.srcObject=st; await vid.play();
 }
 
-$("go").onclick=start;
+$("go").onclick=()=>start();
 $("file").onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
   say("讀取模型檔…"); try{ await start(await f.arrayBuffer()); }catch(err){ say("還是失敗："+err.message); }
 };
 
 async function start(buf){
+  if(!(buf instanceof ArrayBuffer)) buf=null;
   const btn=$("go"); btn.disabled=true;
   try{
     if(!window.isSecureContext) throw new Error("這個網址不是 https，手機瀏覽器不允許開相機。請用 https 的網址開啟。");
@@ -528,11 +529,17 @@ async function start(buf){
     requestAnimationFrame(loop);
   }catch(e){
     btn.disabled=false;
-    const m=(e&&e.name==="NotAllowedError")
-      ? "相機權限被拒絕。請到瀏覽器設定允許這個網站使用相機，再按開始。"
-      : (e&&e.message)||String(e);
+    const n=e&&e.name, raw=(e&&e.message)||String(e);
+    let m, showFile=false;
+    if(n==="NotAllowedError"||n==="SecurityError")
+      m="相機權限被拒絕。請在瀏覽器網址列旁的設定裡允許這個網站使用相機，然後重新整理再按開始。";
+    else if(n==="NotFoundError"||n==="OverconstrainedError"||/device not found/i.test(raw))
+      m="找不到可用的相機。這台裝置可能沒有鏡頭，或鏡頭正被其他程式使用。請改用手機開啟。";
+    else if(n==="NotReadableError")
+      m="相機被其他程式佔用了。請先關掉其他用到相機的 App 再重試。";
+    else { m="載入失敗："+raw; showFile=true; }
     say("⚠️ "+m);
-    $("fallback").style.display="block";
+    $("fallback").style.display = showFile ? "block" : "none";
   }
 }
 
