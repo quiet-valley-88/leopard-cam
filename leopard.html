@@ -555,14 +555,17 @@ function paramsFor(L,toPx){
   const e1o=P(33), e1i=P(133), e1u=P(159), e1d=P(145);
   const e2o=P(263), e2i=P(362), e2u=P(386), e2d=P(374);
   const faceW=dist(p234,p454), faceH=dist(p10,p152);
-  const rx=(p454.x-p234.x)/faceW, ry=(p454.y-p234.y)/faceW;
+  let rx=(p454.x-p234.x)/faceW, ry=(p454.y-p234.y)/faceW;
+  if(rx<0){ rx=-rx; ry=-ry; }   // 前鏡頭鏡像時 234/454 在畫面上左右對調，統一成「指向螢幕右」
   const ux=(p10.x-p152.x)/faceH, uy=(p10.y-p152.y)/faceH;
   const cx=(p10.x+p152.x)/2, cy=(p10.y+p152.y)/2;
   const nd={x:p1.x-cx,y:p1.y-cy};
   const yaw=clamp((nd.x*rx+nd.y*ry)/(faceW*0.5)*1.25,-1,1);
-  const pitch=clamp(((nd.x*ux+nd.y*uy)/(faceH*0.5)+0.21)*1.6,-1,1);
-  const earL=dist(e1u,e1d)/Math.max(1e-6,dist(e1o,e1i));
-  const earR=dist(e2u,e2d)/Math.max(1e-6,dist(e2o,e2i));
+  const pitch=clamp(-((nd.x*ux+nd.y*uy)/(faceH*0.5)+0.21)*1.6,-1,1);
+  const earA=dist(e1u,e1d)/Math.max(1e-6,dist(e1o,e1i));   // 33 側的眼
+  const earB=dist(e2u,e2d)/Math.max(1e-6,dist(e2o,e2i));   // 263 側的眼
+  const aIsScreenLeft=(e1o.x+e1i.x) < (e2o.x+e2i.x);
+  const earL=aIsScreenLeft?earA:earB, earR=aIsScreenLeft?earB:earA;   // L/R 皆指畫面上的左/右
   const jaw=clamp((dist(P(13),P(14))/faceH-0.012)/0.17,0,1);
   const smile=clamp((dist(P(61),P(291))/faceW-0.42)/0.17,0,1);
   return {cx,cy,faceW,faceH,angle:Math.atan2(ry,rx),yaw,pitch,earL,earR,jaw,smile,
