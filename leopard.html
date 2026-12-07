@@ -6,22 +6,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0b09">
-<title>花豹相機</title>
+<title>動物相機</title>
 <style>
-  :root{ --bar:#15110d; --accent:#e8a33d; }
+  :root{ --accent:#e8a33d; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:#0d0b09;color:#fff;
     font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
     overflow:hidden;overscroll-behavior:none}
-  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
-  #cv{width:100%;height:100%;display:block;object-fit:cover}
+  #stage{position:fixed;inset:0;background:#000}
+  #cv{width:100%;height:100%;display:block}
   #vid{position:absolute;width:1px;height:1px;opacity:0.001;pointer-events:none;left:0;top:0}
   #hint{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;
     font-size:15px;pointer-events:none;text-shadow:0 1px 6px #000;padding:0 16px;line-height:1.5}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
-  #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));
     background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0));display:flex;flex-direction:column;gap:10px}
-  .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:nowrap;overflow-x:auto}
+  .row{display:flex;gap:8px;align-items:center;justify-content:center}
+  #picker{justify-content:flex-start;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+  #picker::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.42);color:#fff;
     border-radius:999px;padding:8px 13px;font-size:15px;line-height:1}
   .chip.on{border-color:var(--accent);background:rgba(232,163,61,.26)}
@@ -34,14 +36,13 @@
   #gate p{color:#c9bfb2;font-size:15px;line-height:1.7;margin:0 0 22px;max-width:19em}
   #go{border:none;border-radius:999px;background:var(--accent);color:#1a1206;font-size:20px;font-weight:700;padding:16px 42px}
   #status{margin-top:18px;color:#9c9287;font-size:14px;line-height:1.6;max-width:22em}
-  #panel{position:fixed;right:10px;bottom:170px;background:rgba(10,8,6,.86);border-radius:14px;padding:12px 14px;
-    display:none;font-size:13px;width:200px;backdrop-filter:blur(6px)}
+  #panel{position:fixed;right:10px;bottom:170px;background:rgba(10,8,6,.88);border-radius:14px;padding:12px 14px;
+    display:none;font-size:13px;width:210px;backdrop-filter:blur(6px)}
   #panel.on{display:block}
   #panel label{display:block;margin:10px 0 2px;color:#cfc4b6}
   #panel input[type=range]{width:100%;accent-color:var(--accent)}
   #panel .tg{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
   #fallback{display:none;margin-top:16px;font-size:13px;color:#cfc4b6;line-height:1.7}
-  a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -54,10 +55,12 @@
 <div id="flash"></div>
 
 <div id="panel">
-  <label>面具大小 <span id="vSize"></span></label>
-  <input id="sSize" type="range" min="90" max="190" value="136">
+  <label>頭的大小 <span id="vSize"></span></label>
+  <input id="sSize" type="range" min="70" max="140" value="100">
   <label>上下位置 <span id="vUp"></span></label>
-  <input id="sUp" type="range" min="-30" max="30" value="4">
+  <input id="sUp" type="range" min="-25" max="25" value="0">
+  <label>轉頭幅度 <span id="vTurn"></span></label>
+  <input id="sTurn" type="range" min="60" max="180" value="100">
   <div class="tg"><span>顯示偵測點</span><input id="tDots" type="checkbox"></div>
   <div class="tg"><span>關閉面具</span><input id="tOff" type="checkbox"></div>
   <div class="tg"><span>FPS <b id="vFps">–</b></span><span id="vFace"></span></div>
@@ -74,8 +77,8 @@
 
 <div id="gate">
   <div>
-    <h1>🐆 花豹相機</h1>
-    <p>把鏡頭對著自己，頭就會變成花豹。<br>會跟著眨眼、張嘴、轉頭。</p>
+    <h1>🐆 動物相機</h1>
+    <p>把鏡頭對著自己，頭就會變成動物。<br>會跟著眨眼、張嘴、轉頭。</p>
     <button id="go">開始</button>
     <div id="status"></div>
     <div id="fallback">
@@ -86,359 +89,281 @@
 </div>
 
 <script type="module">
-/*=== ANIMAL-DRAW-START ===*/
-/* 以下為純繪圖程式：只用 Canvas 2D 與 Math，不依賴瀏覽器 DOM，方便離線渲染驗證。
-   座標系：原點＝頭部中心，1.0 單位＝頭寬。頭部範圍約 x:-0.53~0.53, y:-0.62~0.59 */
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-const PRESETS = {
-  leopard:{ name:"花豹", emoji:"🐆",
-    fur:["#F0C071","#D9992F","#A86A19"], belly:"#FBE8C8", edge:"#8A5512",
-    mark:"#2B1A0C", markIn:"#B4721C", iris:["#FFD166","#D98A1E"], pupil:"#1A1008",
-    pattern:"rosette", nose:"#3B2416", innerEar:"#E9A894" },
-  tiger:{ name:"小老虎", emoji:"🐯",
-    fur:["#FFB347","#F08A1E","#C2630E"], belly:"#FFF3DF", edge:"#8E4708",
-    mark:"#231308", markIn:"#231308", iris:["#FFE08A","#E0A62A"], pupil:"#140C06",
-    pattern:"stripe", nose:"#C2756B", innerEar:"#F2B7A5" },
-  snow:{ name:"雪豹", emoji:"❄️",
-    fur:["#FFFFFF","#DCDEE6","#AEB3C2"], belly:"#FFFFFF", edge:"#8E93A3",
-    mark:"#3A3F4E", markIn:"#B9BECC", iris:["#CFE9E4","#7FB3AE"], pupil:"#17222A",
-    pattern:"rosette", nose:"#55505A", innerEar:"#E6C9C4" },
-  panther:{ name:"黑豹", emoji:"🖤",
-    fur:["#4A4038","#2C251F","#161210"], belly:"#56493E", edge:"#0D0B09",
-    mark:"#0C0A08", markIn:"#3A322B", iris:["#FFD98A","#E09A1E"], pupil:"#0A0705",
-    pattern:"rosette", nose:"#241C16", innerEar:"#5C4038" }
+/*=== HEADS-START ===*/
+/* 3D 動物頭。模型單位：1.0 = 人臉寬（左右顴骨 234↔454）。原點＝臉部中心（額頭10與下巴152中點），+z 朝向鏡頭。 */
+function createHeadKit(THREE){
+const ANIMALS={
+  leopard:{name:"花豹",emoji:"🐆",type:"big",fur:"#E3A444",furDark:"#B0701C",light:"#FCEBCB",pattern:"rosette",
+    mark:"#2A1A0C",markIn:"#B87822",iris:["#FFD45A","#C98117"],pupil:"round",nose:"#3A2418",innerEar:"#E9A894",seed:11},
+  tiger:{name:"老虎",emoji:"🐯",type:"big",fur:"#F28C1E",furDark:"#C0600C",light:"#FFF4E2",pattern:"stripe",
+    mark:"#1E1108",iris:["#FFE27A","#D99A22"],pupil:"round",nose:"#C2756B",innerEar:"#F2B7A5",seed:23},
+  lion:{name:"獅子",emoji:"🦁",type:"big",fur:"#DDA552",furDark:"#B47C33",light:"#F7E3BB",pattern:"none",
+    mane:["#8A4E1C","#A9652A","#6E3A12","#C27C35","#7A4418"],iris:["#F7C65A","#B9771B"],pupil:"round",nose:"#4A2C1E",innerEar:"#D89C80",seed:5},
+  whitecat:{name:"白貓",emoji:"🐱",type:"cat",fur:"#F4F2EE",furDark:"#CFC9C0",light:"#FFFFFF",pattern:"cap",
+    mark:"#A9A196",iris:["#E8B04A","#7A4E18"],pupil:"slit",nose:"#F29AA3",innerEar:"#F4B8BC",collar:true,seed:3},
+  orangecat:{name:"橘貓",emoji:"🧡",type:"cat",fur:"#F0A24A",furDark:"#D07A26",light:"#FFF3E3",pattern:"tabby",
+    mark:"#C4651A",iris:["#D4E46E","#6E9A2A"],pupil:"slit",nose:"#F08A8A",innerEar:"#F6B4A8",seed:17},
+  tabby:{name:"虎斑貓",emoji:"🐈",type:"cat",fur:"#A39C92",furDark:"#6E675F",light:"#EDE8E0",pattern:"tabby",
+    mark:"#3A332C",iris:["#B8E07A","#5E9A3A"],pupil:"slit",nose:"#C98580",innerEar:"#E6B0AC",seed:29},
+  panther:{name:"黑豹",emoji:"🖤",type:"big",fur:"#2E2823",furDark:"#171310",light:"#463C35",pattern:"rosette",
+    mark:"#110E0B",markIn:"#241E1A",iris:["#FFD98A","#E09A1E"],pupil:"round",nose:"#1E1814",innerEar:"#5A443C",seed:41},
+  snow:{name:"雪豹",emoji:"❄️",type:"big",fur:"#E6E8EE",furDark:"#B5BAC6",light:"#FFFFFF",pattern:"rosette",
+    mark:"#3A3F4E",markIn:"#C6CBD6",iris:["#D6EEE8","#7FB3AE"],pupil:"round",nose:"#5E555E",innerEar:"#E6C9C4",seed:53}
 };
+for(const k in ANIMALS) ANIMALS[k].key=k;
 
-const HEAD_SEGS = [
-  [ 0.300,-0.650,  0.530,-0.450,  0.530,-0.120],
-  [ 0.548, 0.080,  0.450, 0.305,  0.272, 0.452],
-  [ 0.172, 0.552,  0.090, 0.590,  0.000, 0.590],
-  [-0.090, 0.590, -0.172, 0.552, -0.272, 0.452],
-  [-0.450, 0.305, -0.548, 0.080, -0.530,-0.120],
-  [-0.530,-0.450, -0.300,-0.650,  0.000,-0.620]
-];
-const HEAD_START = [0, -0.620];
+function mul(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function rgba(hex,al){ const n=parseInt(hex.slice(1),16); return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+al+")"; }
+function mk(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
 
-function headPath(ctx){
-  ctx.beginPath();
-  ctx.moveTo(HEAD_START[0], HEAD_START[1]);
-  for(const s of HEAD_SEGS) ctx.bezierCurveTo(s[0],s[1],s[2],s[3],s[4],s[5]);
-  ctx.closePath();
-}
-function cubic(p0,c1,c2,p1,t){
-  const u=1-t;
-  return u*u*u*p0 + 3*u*u*t*c1 + 3*u*t*t*c2 + t*t*t*p1;
-}
-function headSample(n){
-  const pts=[]; let px=HEAD_START[0], py=HEAD_START[1];
-  for(const s of HEAD_SEGS){
-    const steps=Math.max(2,Math.round(n/HEAD_SEGS.length));
-    for(let i=1;i<=steps;i++){
-      const t=i/steps;
-      pts.push([cubic(px,s[0],s[2],s[4],t), cubic(py,s[1],s[3],s[5],t)]);
+/* ---- 毛皮貼圖（等距長方投影；u=0.25 是正前方，v=0 是頭頂） ---- */
+const TW=1024, TH=512;
+const sinV=v=>Math.max(0.22,Math.sin(v*Math.PI));
+const duF=u=>{ let d=Math.abs(u-0.25); return Math.min(d,1-d); };
+function wraps(g,fn){ for(const dx of [-TW,0,TW]){ g.save(); g.translate(dx,0); fn(); g.restore(); } }
+function rosette(g,a,u,v,rad,rot,n,solid){
+  const sx=1/sinV(v);
+  wraps(g,()=>{ g.save(); g.translate(u*TW,v*TH); g.scale(sx,1); g.rotate(rot);
+    if(solid){ g.fillStyle=a.mark; g.beginPath(); g.ellipse(0,0,rad*0.62,rad*0.52,0,0,6.2832); g.fill(); }
+    else{
+      g.fillStyle=rgba(a.markIn,0.6); g.beginPath(); g.ellipse(0,0,rad*0.72,rad*0.62,0,0,6.2832); g.fill();
+      g.strokeStyle=a.mark; g.lineWidth=rad*0.40; g.lineCap="round";
+      for(let k=0;k<n;k++){ const a0=k*6.2832/n+0.24, a1=a0+6.2832/n-0.48;
+        g.beginPath(); g.ellipse(0,0,rad,rad*0.86,0,a0,a1); g.stroke(); }
     }
-    px=s[4]; py=s[5];
+    g.restore(); });
+}
+function vStripe(g,u,v0,v1,w,amp,ph,color){
+  const L=[],R=[],n=26;
+  for(let i=0;i<=n;i++){ const t=i/n, v=v0+(v1-v0)*t, sx=1/sinV(v);
+    const x=u*TW+Math.sin(t*4.5+ph)*amp*sx, ww=w*Math.pow(Math.sin(Math.PI*t),0.65)*sx/2;
+    L.push([x-ww,v*TH]); R.push([x+ww,v*TH]); }
+  wraps(g,()=>{ g.beginPath(); g.moveTo(L[0][0],L[0][1]); for(const p of L) g.lineTo(p[0],p[1]);
+    for(let i=R.length-1;i>=0;i--) g.lineTo(R[i][0],R[i][1]); g.closePath(); g.fillStyle=color; g.fill(); });
+}
+function hStripe(g,u0,u1,v,w,bend,color){
+  const T=[],B=[],n=18;
+  for(let i=0;i<=n;i++){ const t=i/n, u=u0+(u1-u0)*t, y=(v+Math.sin(t*Math.PI)*bend)*TH, ww=w*Math.pow(Math.sin(Math.PI*t),0.65)/2;
+    T.push([u*TW,y-ww]); B.push([u*TW,y+ww]); }
+  wraps(g,()=>{ g.beginPath(); g.moveTo(T[0][0],T[0][1]); for(const p of T) g.lineTo(p[0],p[1]);
+    for(let i=B.length-1;i>=0;i--) g.lineTo(B[i][0],B[i][1]); g.closePath(); g.fillStyle=color; g.fill(); });
+}
+function softBlob(g,u,v,rx,ry,color,al){
+  wraps(g,()=>{ g.save(); g.translate(u*TW,v*TH); g.scale(rx,ry);
+    const gr=g.createRadialGradient(0,0,0,0,0,1); gr.addColorStop(0,rgba(color,al)); gr.addColorStop(1,rgba(color,0));
+    g.fillStyle=gr; g.beginPath(); g.arc(0,0,1,0,6.2832); g.fill(); g.restore(); });
+}
+function furCanvas(a){
+  const c=mk(TW,TH), g=c.getContext("2d"), r=mul(a.seed||7);
+  g.fillStyle=a.fur; g.fillRect(0,0,TW,TH);
+  let gr=g.createLinearGradient(0,0,0,TH*0.42); gr.addColorStop(0,rgba(a.furDark,0.6)); gr.addColorStop(1,rgba(a.furDark,0));
+  g.fillStyle=gr; g.fillRect(0,0,TW,TH*0.42);
+  gr=g.createLinearGradient(TW*0.5,0,TW,0); gr.addColorStop(0,rgba(a.furDark,0)); gr.addColorStop(0.5,rgba(a.furDark,0.35)); gr.addColorStop(1,rgba(a.furDark,0));
+  g.fillStyle=gr; g.fillRect(TW*0.5,0,TW*0.5,TH);
+  gr=g.createLinearGradient(0,TH*0.70,0,TH); gr.addColorStop(0,rgba(a.light,0)); gr.addColorStop(1,rgba(a.light,0.9));
+  g.fillStyle=gr; g.fillRect(0,TH*0.70,TW,TH*0.30);
+  softBlob(g,0.25,0.58,TW*0.12,TH*0.22,a.light,0.7);
+  softBlob(g,0.195,0.47,TW*0.035,TH*0.07,a.light,0.55);
+  softBlob(g,0.305,0.47,TW*0.035,TH*0.07,a.light,0.55);
+  for(let i=0;i<9000;i++){ const u=r(),v=r(),sx=1/sinV(v),L=4+r()*7;
+    g.strokeStyle= r()<0.5 ? rgba(a.light,0.11) : rgba(a.furDark,0.13); g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(u*TW,v*TH); g.lineTo(u*TW+(r()-0.5)*3*sx,v*TH+L); g.stroke(); }
+
+  if(a.pattern==="rosette"){
+    const N=a.key==="snow"?90:120, big=a.key==="snow"?18:14;
+    for(let i=0;i<N;i++){
+      const u=r(), v=Math.acos(1-2*(0.03+0.94*r()))/Math.PI, rot=r()*6.28, n=3+Math.floor(r()*3), rr=r();
+      const du=duF(u);
+      if(du<0.125 && v>0.38 && v<0.84) continue;
+      let rad=big+rr*7, solid=false;
+      if(du<0.12 && v<0.40){ rad*=0.42; solid=true; }
+      rosette(g,a,u,v,rad,rot,n,solid);
+    }
+  }else if(a.pattern==="stripe"||a.pattern==="tabby"){
+    const tab=a.pattern==="tabby", col=tab?rgba(a.mark,0.5):a.mark, N=tab?16:28;
+    for(let k=0;k<N;k++){
+      const u=k/N+(r()-0.5)*0.012; if(duF(u)<0.13){ continue; }
+      vStripe(g,u,0.06+r()*0.10,(tab?0.36:0.46)+r()*(tab?0.12:0.20),(tab?5:8)+r()*(tab?3:6),(tab?9:5)+r()*6,r()*6,col);
+    }
+    for(let j=-2;j<=2;j++) vStripe(g,0.25+j*0.022,0.10+Math.abs(j)*0.03,0.37-Math.abs(j)*0.03,tab?5:7,2,j,col);
+    for(const s of [-1,1]) for(let k=0;k<3;k++){
+      const v=0.56+k*0.07; hStripe(g,0.25+s*0.11,0.25+s*(0.19+k*0.015),v,tab?5:8,0.012,col);
+    }
+    if(tab){ g.strokeStyle=col; g.lineWidth=6; g.lineCap="round"; g.lineJoin="round";
+      wraps(g,()=>{ g.beginPath(); const P=[[-0.045,0.39],[-0.028,0.30],[0,0.37],[0.028,0.30],[0.045,0.39]];
+        P.forEach((p,i)=>{ const x=(0.25+p[0])*TW, y=p[1]*TH; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); }); }
+  }else if(a.pattern==="cap"){
+    softBlob(g,0.25,0.18,TW*0.12,TH*0.16,a.mark,0.55);
+    softBlob(g,0.75,0.25,TW*0.16,TH*0.20,a.mark,0.45);
+    for(const s of [-1,1]) softBlob(g,0.25+s*0.022,0.33,TW*0.012,TH*0.07,a.mark,0.55);
+    softBlob(g,0.25,0.30,TW*0.010,TH*0.06,a.mark,0.45);
   }
-  return pts;
+  return c;
+}
+function eyeCanvas(a){
+  const W=256,H=128,c=mk(W,H),g=c.getContext("2d");
+  g.fillStyle="#1a120c"; g.fillRect(0,0,W,H);
+  const cx=W*0.25, cy=H*0.5, R=a.type==="cat"?54:47;
+  const gr=g.createRadialGradient(cx,cy,R*0.15,cx,cy,R);
+  gr.addColorStop(0,a.iris[0]); gr.addColorStop(0.75,a.iris[1]); gr.addColorStop(1,"#2a1a0a");
+  g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.fill();
+  g.strokeStyle="rgba(0,0,0,.18)"; g.lineWidth=1.2;
+  for(let i=0;i<40;i++){ const t=i/40*6.2832; g.beginPath(); g.moveTo(cx+Math.cos(t)*R*0.3,cy+Math.sin(t)*R*0.3); g.lineTo(cx+Math.cos(t)*R*0.9,cy+Math.sin(t)*R*0.9); g.stroke(); }
+  g.fillStyle="#0a0705"; g.beginPath();
+  if(a.pupil==="slit") g.ellipse(cx,cy,R*0.24,R*0.80,0,0,6.2832); else g.arc(cx,cy,R*0.42,0,6.2832);
+  g.fill();
+  g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(cx-R*0.34,cy-R*0.38,R*0.17,R*0.14,-0.5,0,6.2832); g.fill();
+  g.fillStyle="rgba(255,255,255,.6)"; g.beginPath(); g.arc(cx+R*0.30,cy+R*0.32,R*0.07,0,6.2832); g.fill();
+  return c;
 }
 
-function mulberry32(a){ return function(){
-  a|=0; a=a+0x6D2B79F5|0;
-  let t=Math.imul(a^a>>>15,1|a);
-  t=t+Math.imul(t^t>>>7,61|t)^t;
-  return ((t^t>>>14)>>>0)/4294967296; };
-}
-const EYE_C=[[-0.200,-0.125],[0.200,-0.125]], EYE_W=0.136, EYE_H=0.086;
-const MUZZLE=[0,0.235], NOSE=[0,0.135];
-
-function insideHead(x,y,pad){
-  const a=0.50-pad, b=0.585-pad;
-  return (x*x)/(a*a) + ((y+0.015)*(y+0.015))/(b*b) < 1;
-}
-function nearFeature(x,y){
-  if(((x)/0.26)**2 + ((y-0.21)/0.21)**2 < 1) return true;            // 口鼻
-  for(const e of EYE_C){ if(Math.hypot(x-e[0],y-e[1])<0.185) return true; } // 眼周
-  if(Math.abs(x)<0.105 && y>-0.30 && y<0.06) return true;                    // 鼻樑
-  return false;
-}
-const MARK_CACHE={};
-function marks(key,preset){
-  if(MARK_CACHE[key]) return MARK_CACHE[key];
-  const rnd=mulberry32(1337+key.length*77);
-  const out=[];
-  if(preset.pattern==="rosette"){
-    let guard=0;
-    while(out.length<46 && guard++<4000){
-      const x=(rnd()*2-1)*0.52, y=-0.64+rnd()*1.22;
-      if(!insideHead(x,y,0.035)) continue;
-      if(nearFeature(x,y)) continue;
-      const low=Math.min(1,Math.max(0,(y+0.45)/0.9));
-      const out_=Math.min(1,Math.abs(x)/0.5);
-      let r=0.030+0.038*low*(0.55+0.45*out_)+rnd()*0.012;
-      if(y<-0.33) r*=0.52;                       // 額頭是小點
-      let ok=true;
-      for(const m of out){ if(Math.hypot(m.x-x,m.y-y) < (m.r+r)*1.22){ ok=false; break; } }
-      if(!ok) continue;
-      out.push({x,y,r,rot:rnd()*6.28,solid:(y<-0.30||r<0.034),n:3+Math.floor(rnd()*3),seed:rnd()});
-    }
-  } else {
-    // 老虎：額頭直紋 + 臉頰放射紋
-    for(let i=0;i<5;i++){
-      const x=-0.22+i*0.11+(i===2?0:0);
-      if(Math.abs(x)<0.03 && i!==2) continue;
-      out.push({type:"s",x0:x*0.55,y0:-0.60,x1:x,y1:-0.27,w:0.034-Math.abs(x)*0.02,bow:x*0.5});
-    }
-    for(let s=-1;s<=1;s+=2){
-      for(let i=0;i<5;i++){
-        const y=-0.22+i*0.135;
-        out.push({type:"s",x0:s*(0.50-i*0.012),y0:y,x1:s*(0.26-i*0.02),y1:y+0.055+i*0.012,
-                  w:0.040-i*0.004,bow:s*0.05});
-      }
-    }
-    for(let s=-1;s<=1;s+=2){
-      out.push({type:"s",x0:s*0.46,y0:-0.40,x1:s*0.20,y1:-0.33,w:0.030,bow:s*0.04});
-    }
-  }
-  MARK_CACHE[key]=out; return out;
+const GEO={ sph:new THREE.SphereGeometry(1,48,32), cyl:new THREE.CylinderGeometry(1,1,1,8) };
+const MAT={};
+function mats(a){
+  if(MAT[a.key]) return MAT[a.key];
+  const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:0.9,metalness:0},o));
+  const tex=c=>{ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=THREE.RepeatWrapping; t.anisotropy=4; return t; };
+  const eyeT=tex(eyeCanvas(a));
+  return MAT[a.key]={
+    fur:std({map:tex(furCanvas(a))}), plain:std({color:a.fur}), light:std({color:a.light}),
+    lid:std({color:a.fur,side:THREE.DoubleSide}), dark:std({color:"#1a120c",roughness:0.6}),
+    nose:std({color:a.nose,roughness:0.45}), mouth:std({color:"#3a1218"}),
+    tongue:std({color:"#e8707f",roughness:0.6}), tooth:std({color:"#fffdf4",roughness:0.4}),
+    ear:std({color:a.furDark}), inner:std({color:a.innerEar}),
+    eye:std({map:eyeT,emissive:0xffffff,emissiveMap:eyeT,emissiveIntensity:0.35,roughness:0.15}),
+    whisker:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85}),
+    red:std({color:"#c81e28",roughness:0.5}), gold:std({color:"#e9b93f",roughness:0.3,metalness:0.55}),
+    mane:std({color:0xffffff})
+  };
 }
 
-function tapered(ctx,x0,y0,x1,y1,bow,w,color){
-  const mx=(x0+x1)/2 - bow, my=(y0+y1)/2;
-  ctx.beginPath();
-  const nx=-(y1-y0), ny=(x1-x0), L=Math.hypot(nx,ny)||1;
-  const ux=nx/L*w/2, uy=ny/L*w/2;
-  ctx.moveTo(x0+ux,y0+uy);
-  ctx.quadraticCurveTo(mx+ux*1.1,my+uy*1.1,x1,y1);
-  ctx.quadraticCurveTo(mx-ux*1.1,my-uy*1.1,x0-ux,y0-uy);
-  ctx.closePath(); ctx.fillStyle=color; ctx.fill();
-}
+function makeHead(key){
+  const a=ANIMALS[key]||ANIMALS.leopard, cat=a.type==="cat", M=mats(a);
+  const root=new THREE.Group(), inner=new THREE.Group(); root.add(inner);
+  const add=(geo,mat,p,s,rot,par)=>{ const m=new THREE.Mesh(geo,mat);
+    if(p) m.position.set(p[0],p[1],p[2]); if(s) m.scale.set(s[0],s[1],s[2]); if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+    (par||inner).add(m); return m; };
 
-function drawEar(ctx,sx,p){
-  ctx.save(); ctx.translate(sx*0.395,-0.475); ctx.rotate(sx*0.30); ctx.scale(sx,1);
-  ctx.beginPath();
-  ctx.moveTo(-0.14,0.10);
-  ctx.bezierCurveTo(-0.16,-0.10,-0.06,-0.22,0.06,-0.19);
-  ctx.bezierCurveTo(0.18,-0.16,0.20,-0.01,0.15,0.11);
-  ctx.closePath();
-  ctx.fillStyle=p.fur[2]; ctx.fill();
-  ctx.lineWidth=0.016; ctx.strokeStyle=p.edge; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(0.015,-0.03,0.085,0.095,0.1,0,6.2832);
-  ctx.fillStyle=p.innerEar; ctx.globalAlpha=.85; ctx.fill(); ctx.globalAlpha=1;
-  // 耳內毛
-  ctx.strokeStyle=p.belly; ctx.lineWidth=0.012; ctx.lineCap="round";
-  for(let i=0;i<5;i++){
-    const t=-0.06+i*0.035;
-    ctx.beginPath(); ctx.moveTo(t,0.05); ctx.lineTo(t-0.02,-0.05-i*0.008); ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawEye(ctx,cx,cy,open,p,look,flip){
-  ctx.save(); ctx.translate(cx,cy); ctx.scale(flip,1);
-  const w=EYE_W, h=EYE_H;
-  // 眼周淺色
-  ctx.beginPath(); ctx.ellipse(0,0,w*1.5,h*1.9,0,0,6.2832);
-  ctx.fillStyle=p.belly; ctx.globalAlpha=.55; ctx.fill(); ctx.globalAlpha=1;
-  // 眼形（外眼角在 +x）
-  ctx.beginPath();
-  ctx.moveTo(-w,0.004);
-  ctx.quadraticCurveTo(-w*0.45,-h*1.42, w*0.42,-h*0.95);
-  ctx.quadraticCurveTo(w*0.95,-h*0.52, w,-h*0.10);
-  ctx.quadraticCurveTo(w*0.72, h*0.92, -w*0.12, h*1.00);
-  ctx.quadraticCurveTo(-w*0.72, h*0.78, -w,0.004);
-  ctx.closePath();
-  ctx.save(); ctx.clip();
-  const g=ctx.createLinearGradient(0,-h,0,h);
-  g.addColorStop(0,p.iris[0]); g.addColorStop(1,p.iris[1]);
-  ctx.fillStyle=g; ctx.fillRect(-w*1.2,-h*1.6,w*2.4,h*3.2);
-  const px=look*w*0.30, pr=h*0.66;
-  ctx.beginPath(); ctx.ellipse(px*flip,h*0.02,pr*0.74,pr,0,0,6.2832);
-  ctx.fillStyle=p.pupil; ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px*flip-pr*0.3,-pr*0.42,pr*0.26,pr*0.20,-0.5,0,6.2832);
-  ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fill();
-  // 眼皮（由上往下蓋）
-  const lid=-h*1.15 + (1-open)*(h*2.35);
-  ctx.fillStyle=p.fur[0];
-  ctx.fillRect(-w*1.3,-h*2.0,w*2.6,lid+h*2.0);
-  ctx.restore();
-  ctx.lineWidth=0.012; ctx.strokeStyle=p.mark; ctx.stroke();
-  // 上眼線 / 閉眼線
-  ctx.lineCap="round"; ctx.lineWidth=0.014; ctx.strokeStyle=p.mark;
-  if(open<0.22){
-    ctx.beginPath(); ctx.moveTo(-w*0.96,h*0.06);
-    ctx.quadraticCurveTo(0,h*0.40,w*0.96,-h*0.02); ctx.stroke();
-  }
-  // 眼角淚紋（豹的黑線）
-  ctx.lineWidth=0.013; ctx.globalAlpha=.42;
-  ctx.beginPath(); ctx.moveTo(-w*0.46,h*1.02); ctx.quadraticCurveTo(-w*0.34,h*1.75,-w*0.14,h*2.10);
-  ctx.stroke(); ctx.globalAlpha=1;
-  ctx.restore();
-}
-
-function drawMouth(ctx,jaw,smile,p){
-  const y0=0.205;
-  // 人字唇線
-  ctx.lineCap="round"; ctx.lineWidth=0.017; ctx.strokeStyle=p.mark;
-  ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(0,y0+0.055); ctx.stroke();
-  const open=Math.max(0,Math.min(1,jaw));
-  const mw=0.135+0.055*smile;
-  if(open>0.06){
-    const mh=0.045+0.255*open;
-    ctx.beginPath();
-    ctx.moveTo(-mw,y0+0.05);
-    ctx.quadraticCurveTo(-mw*0.5,y0+0.03+mh*0.1,0,y0+0.035);
-    ctx.quadraticCurveTo(mw*0.5,y0+0.03+mh*0.1,mw,y0+0.05);
-    ctx.quadraticCurveTo(mw*0.75,y0+0.05+mh,0,y0+0.055+mh);
-    ctx.quadraticCurveTo(-mw*0.75,y0+0.05+mh,-mw,y0+0.05);
-    ctx.closePath();
-    ctx.fillStyle="#3A1218"; ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.beginPath(); ctx.ellipse(0,y0+0.07+mh*0.95,mw*0.72,mh*0.50,0,0,6.2832);
-    ctx.fillStyle="#E8707F"; ctx.fill();
-    ctx.restore();
-    // 上犬齒
-    ctx.fillStyle="#FFFDF4";
-    for(const s of [-1,1]){
-      ctx.beginPath();
-      ctx.moveTo(s*mw*0.60,y0+0.045);
-      ctx.lineTo(s*mw*0.40,y0+0.045);
-      ctx.lineTo(s*mw*0.50,y0+0.055+0.085*Math.min(1,open*1.6));
-      ctx.closePath(); ctx.fill();
-    }
-    if(open>0.45){
-      ctx.fillStyle="#FFF6E2";
-      for(const s of [-1,1]){
-        ctx.beginPath();
-        ctx.moveTo(s*mw*0.52,y0+0.05+mh);
-        ctx.lineTo(s*mw*0.32,y0+0.05+mh);
-        ctx.lineTo(s*mw*0.42,y0+0.02+mh);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-  } else {
-    ctx.lineWidth=0.016;
-    for(const s of [-1,1]){
-      ctx.beginPath(); ctx.moveTo(0,y0+0.055);
-      ctx.quadraticCurveTo(s*mw*0.6,y0+0.075+0.02*smile, s*mw,y0+0.03-0.045*smile);
-      ctx.stroke();
-    }
-  }
-}
-
-function drawAnimal(ctx,o){
-  const p = PRESETS[o.preset] || PRESETS.leopard;
-  const yaw = Math.max(-1,Math.min(1,o.yaw||0));
-  const pit = Math.max(-1,Math.min(1,o.pitch||0));
-  const fx = yaw*0.072, fy = pit*0.055;
-
-  ctx.save();
-  ctx.lineJoin="round";
-  ctx.scale(1-0.16*Math.abs(yaw),1);
-  ctx.translate(yaw*0.022,0);
-
-  // 耳朵（頭後）
-  drawEar(ctx,-1,p); drawEar(ctx,1,p);
-
-  // 頸部毛領
-  ctx.beginPath(); ctx.ellipse(0,0.33,0.50,0.30,0,0,6.2832);
-  ctx.fillStyle=p.fur[2]; ctx.fill();
-
-  // 邊緣絨毛
-  const pts=headSample(96);
-  ctx.lineCap="round";
-  for(let i=0;i<pts.length;i++){
-    const [x,y]=pts[i];
-    const L=Math.hypot(x,y+0.015)||1;
-    const ux=x/L, uy=(y+0.015)/L, len=0.024+0.016*((i*37%11)/11);
-    ctx.strokeStyle = (i%2) ? p.fur[1] : p.fur[2];
-    ctx.lineWidth=0.016;
-    ctx.beginPath(); ctx.moveTo(x-ux*0.01,y-uy*0.01);
-    ctx.lineTo(x+ux*len,y+uy*len); ctx.stroke();
-  }
-
-  // 頭部底色
-  headPath(ctx);
-  const hg=ctx.createRadialGradient(0,-0.18,0.06,0,0.05,0.70);
-  hg.addColorStop(0,p.fur[0]); hg.addColorStop(0.62,p.fur[1]); hg.addColorStop(1,p.fur[2]);
-  ctx.fillStyle=hg; ctx.fill();
-
-  ctx.save(); headPath(ctx); ctx.clip();
-
-  // 淺色口鼻與下巴
-  ctx.beginPath(); ctx.ellipse(MUZZLE[0]+fx*0.6,MUZZLE[1]+fy*0.5,0.225,0.200,0,0,6.2832);
-  ctx.fillStyle=p.belly; ctx.globalAlpha=.92; ctx.fill(); ctx.globalAlpha=1;
-  // 眉心淺色
-  ctx.beginPath(); ctx.ellipse(fx*0.5,-0.33+fy,0.13,0.10,0,0,6.2832);
-  ctx.fillStyle=p.fur[0]; ctx.globalAlpha=.55; ctx.fill(); ctx.globalAlpha=1;
-
-  // 斑紋
-  ctx.save(); ctx.translate(fx*0.35,fy*0.35);
-  for(const m of marks(o.preset,p)){
-    if(m.type==="s"){ tapered(ctx,m.x0,m.y0,m.x1,m.y1,m.bow,m.w,p.mark); continue; }
-    if(m.solid){
-      ctx.beginPath(); ctx.ellipse(m.x,m.y,m.r*0.62,m.r*0.52,m.rot,0,6.2832);
-      ctx.fillStyle=p.mark; ctx.globalAlpha=.92; ctx.fill(); ctx.globalAlpha=1;
-      continue;
-    }
-    ctx.beginPath(); ctx.ellipse(m.x,m.y,m.r*0.72,m.r*0.62,m.rot,0,6.2832);
-    ctx.fillStyle=p.markIn; ctx.globalAlpha=.55; ctx.fill(); ctx.globalAlpha=1;
-    ctx.strokeStyle=p.mark; ctx.lineWidth=m.r*0.40; ctx.lineCap="round";
-    const n=m.n, gap=0.46;
-    for(let k=0;k<n;k++){
-      const a0=m.rot+k*(6.2832/n)+gap*0.5, a1=a0+(6.2832/n)-gap;
-      ctx.beginPath();
-      ctx.ellipse(m.x,m.y,m.r,m.r*0.86,m.rot,a0,a1);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-  ctx.restore(); // 解除頭部裁切
-
-  ctx.save(); ctx.translate(fx,fy);
-
+  // 頭骨、臉頰
+  add(GEO.sph,M.fur,[0,0.10,-0.42],cat?[0.74,0.70,0.80]:[0.72,0.76,0.80]);
+  for(const s of [-1,1]) add(GEO.sph,M.fur,[s*(cat?0.30:0.31),-0.17,-0.08],cat?[0.30,0.26,0.36]:[0.30,0.30,0.38]);
+  // 鼻樑、口鼻
+  add(GEO.sph,M.plain,[0,-0.01,0.27],cat?[0.10,0.13,0.10]:[0.12,0.18,0.13]);
+  const padZ=cat?0.29:0.29;
+  for(const s of [-1,1]) add(GEO.sph,M.light,[s*0.11,-0.19,padZ],cat?[0.15,0.115,0.12]:[0.17,0.13,0.14]);
+  const fz=cat?0.40:0.42;  // 口鼻前緣
   // 鼻子
-  ctx.beginPath();
-  ctx.moveTo(-0.090,NOSE[1]-0.032);
-  ctx.quadraticCurveTo(0,NOSE[1]-0.074,0.090,NOSE[1]-0.032);
-  ctx.quadraticCurveTo(0.098,NOSE[1]+0.046,0,NOSE[1]+0.068);
-  ctx.quadraticCurveTo(-0.098,NOSE[1]+0.046,-0.090,NOSE[1]-0.032);
-  ctx.closePath();
-  const ng=ctx.createLinearGradient(0,NOSE[1]-0.06,0,NOSE[1]+0.06);
-  ng.addColorStop(0,"#6E5246"); ng.addColorStop(1,p.nose);
-  ctx.fillStyle=ng; ctx.fill();
-  ctx.fillStyle="rgba(0,0,0,.55)";
+  { const w=cat?0.14:0.20, h=cat?0.09:0.13, sh=new THREE.Shape();
+    sh.moveTo(-w/2,h/2); sh.quadraticCurveTo(0,h/2+0.02,w/2,h/2);
+    sh.quadraticCurveTo(w*0.42,-h*0.1,0,-h/2); sh.quadraticCurveTo(-w*0.42,-h*0.1,-w/2,h/2);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.015,bevelSegments:4,curveSegments:16});
+    g.translate(0,0,-0.015);
+    add(g,M.nose,[0,cat?-0.09:-0.08,fz+0.005],null,[-0.35,0,0]); }
+  // 人中、ω 嘴
+  add(new THREE.BoxGeometry(1,1,1),M.dark,[0,-0.175,fz-0.005],[0.009,0.07,0.012]);
+  for(const s of [-1,1]) add(new THREE.TorusGeometry(0.072,0.008,6,20,Math.PI),M.dark,[s*0.072,-0.215,fz-0.02],null,[0,0,Math.PI]);
+  // 嘴巴內部、下巴（可張開）
+  add(GEO.sph,M.mouth,[0,-0.29,0.23],[0.15,0.10,0.12]);
+  const jaw=new THREE.Group(); jaw.position.set(0,-0.27,0.19); inner.add(jaw);
+  add(GEO.sph,M.light,[0,-0.045,0.10],[0.16,0.075,0.14],null,jaw);
+  add(GEO.sph,M.tongue,[0,0.0,0.07],[0.085,0.025,0.08],null,jaw);
+  if(!cat){
+    const cone=new THREE.ConeGeometry(0.017,0.065,10);
+    for(const s of [-1,1]){
+      add(cone,M.tooth,[s*0.065,-0.29,0.37],null,[Math.PI,0,0]);
+      add(cone,M.tooth,[s*0.05,0.0,0.15],[0.8,0.8,0.8],null,jaw);
+    }
+  }
+  // 眼睛 + 眼皮
+  const lids=[], er=cat?0.15:0.13;
   for(const s of [-1,1]){
-    ctx.beginPath(); ctx.ellipse(s*0.044,NOSE[1]+0.006,0.019,0.013,s*0.5,0,6.2832); ctx.fill();
+    const c=[s*0.27,cat?0.085:0.10,cat?0.225:0.24];
+    add(GEO.sph,M.eye,c,[er,er,er]);
+    add(new THREE.TorusGeometry(er*0.90,0.006,8,40),M.dark,[c[0],c[1],c[2]+er*0.40]);
+    const lid=new THREE.Group(); lid.position.set(c[0],c[1],c[2]); inner.add(lid);
+    const cap=Math.PI/2+0.15, lr=er*1.07;
+    add(new THREE.SphereGeometry(lr,32,16,0,Math.PI*2,0,cap),M.lid,null,null,null,lid);
+    add(new THREE.TorusGeometry(lr*Math.sin(cap),0.007,6,40),M.dark,[0,lr*Math.cos(cap),0],null,[Math.PI/2,0,0],lid);
+    lids.push(lid);
   }
-  ctx.beginPath(); ctx.ellipse(-0.026,NOSE[1]-0.030,0.020,0.011,-0.4,0,6.2832);
-  ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fill();
-
-  drawMouth(ctx,o.jaw,o.smile||0,p);
-
-  // 鬍鬚點與鬍鬚
-  ctx.fillStyle="rgba(0,0,0,.35)";
-  for(const s of [-1,1]) for(let i=0;i<6;i++){
-    const x=s*(0.085+(i%3)*0.038), y=0.185+Math.floor(i/3)*0.040;
-    ctx.beginPath(); ctx.ellipse(x,y,0.008,0.007,0,0,6.2832); ctx.fill();
+  // 耳朵
+  for(const s of [-1,1]){
+    if(cat){
+      const g=new THREE.ConeGeometry(0.19,0.36,24), gi=new THREE.ConeGeometry(0.125,0.25,24);
+      const e=new THREE.Group(); e.position.set(s*0.40,0.72,-0.36); e.rotation.set(-0.12,0,-s*0.42); inner.add(e);
+      add(g,M.plain,[0,0,0],[1,1,0.45],null,e);
+      add(gi,M.inner,[0,-0.02,0.04],[1,1,0.35],null,e);
+    }else{
+      const lion=a.key==="lion";
+      const e=new THREE.Group(); e.position.set(s*(lion?0.42:0.46),lion?0.74:0.70,lion?-0.22:-0.36); e.rotation.set(0,0,-s*0.5); inner.add(e);
+      add(GEO.sph,M.ear,[0,0,0],[0.16,0.15,0.065],null,e);
+      add(GEO.sph,M.inner,[0,-0.01,0.03],[0.10,0.09,0.035],null,e);
+    }
   }
-  ctx.lineCap="round";
-  for(const s of [-1,1]) for(let i=0;i<3;i++){
-    const y0=0.185+i*0.034, dy=(i-1)*0.085;
-    ctx.beginPath(); ctx.moveTo(s*0.14,y0);
-    ctx.quadraticCurveTo(s*0.38,y0+dy*0.35+0.03,s*0.60,y0+dy);
-    ctx.lineWidth=0.008; ctx.strokeStyle="rgba(255,255,255,.62)"; ctx.stroke();
+  // 鬍鬚
+  for(const s of [-1,1]) for(let k=0;k<3;k++){
+    const dir=new THREE.Vector3(s,0.10-k*0.13,-0.22).normalize();
+    const m=add(GEO.cyl,M.whisker,null,[0.0045,0.46,0.0045]);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+    m.position.set(s*0.19,-0.16-k*0.03,fz-0.03).addScaledVector(dir,0.23);
   }
-
-  drawEye(ctx,EYE_C[0][0],EYE_C[0][1],o.openL,p,yaw,-1);
-  drawEye(ctx,EYE_C[1][0],EYE_C[1][1],o.openR,p,yaw, 1);
-  ctx.restore();
-
-  ctx.restore();
+  // 獅子鬃毛
+  if(a.mane){
+    const N=300, cone=new THREE.SphereGeometry(1,12,8); cone.scale(0.13,0.24,0.13); cone.translate(0,0.16,0);
+    const im=new THREE.InstancedMesh(cone,M.mane,N); const r=mul(99), C=new THREE.Vector3(0,0.0,-0.40);
+    const up=new THREE.Vector3(0,1,0), q=new THREE.Quaternion(), mx=new THREE.Matrix4(), col=new THREE.Color();
+    let n=0;
+    for(let i=0;i<N*2 && n<N;i++){
+      const y=1-2*(i+0.5)/(N*2), rad=Math.sqrt(1-y*y), th=i*2.39996;
+      const d=new THREE.Vector3(Math.cos(th)*rad,y,Math.sin(th)*rad);
+      if(d.z>0.42) continue;
+      const ring=d.z>0.10 ? 1.30 : 1.0, len=(0.75+r()*0.45)*ring, wid=0.95+r()*0.35;
+      q.setFromUnitVectors(up,d);
+      const pos=C.clone().addScaledVector(d,0.60+r()*0.08).add(new THREE.Vector3(0,d.y<0?-0.05:0.04,0));
+      mx.compose(pos,q,new THREE.Vector3(wid,len,wid)); im.setMatrixAt(n,mx);
+      im.setColorAt(n,col.set(a.mane[Math.floor(r()*a.mane.length)])); n++;
+    }
+    im.count=n; inner.add(im);
+  }
+  // 白貓項圈 + 鈴鐺
+  if(a.collar){
+    add(new THREE.TorusGeometry(0.42,0.06,12,48),M.red,[0,-0.62,-0.38],null,[Math.PI/2,0,0]);
+    add(GEO.sph,M.gold,[0,-0.71,0.07],[0.085,0.085,0.085]);
+    add(new THREE.BoxGeometry(1,1,1),M.dark,[0,-0.74,0.15],[0.07,0.012,0.012]);
+  }
+  return {root,inner,lids,jaw,openAngle:cat?-1.05:-0.85,key};
 }
-/*=== ANIMAL-DRAW-END ===*/
+function setExpr(h,openA,openB,jaw){
+  [openA,openB].forEach((o,i)=>{ h.lids[i].rotation.x=h.openAngle+(Math.PI/2-h.openAngle)*(1-o); });
+  h.jaw.rotation.x=Math.max(0,Math.min(1,jaw))*0.75;
+}
+/* 由 MediaPipe 臉部 478 點（未鏡像影像座標）求出頭的位置、旋轉、大小與眨眼/張嘴量。
+   場景座標：x 往右、y 往上、z 朝鏡頭，單位＝影像像素。 */
+function poseFromLandmarks(L,vw,vh,zGain){
+  const V=i=>new THREE.Vector3(L[i].x*vw-vw/2, vh/2-L[i].y*vh, -L[i].z*vw*(zGain||1));
+  const a=V(234), b=V(454), t=V(10), c=V(152), e1=V(33), e2=V(263);
+  const unit=b.distanceTo(a);
+  const right=b.clone().sub(a).normalize().add(e2.clone().sub(e1).normalize()).normalize();
+  const up=t.clone().sub(c).normalize();
+  const fwd=new THREE.Vector3().crossVectors(right,up).normalize();
+  up.crossVectors(fwd,right).normalize();
+  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,fwd));
+  const center=t.clone().add(c).multiplyScalar(0.5);
+  const d=(i,j)=>V(i).distanceTo(V(j));
+  const earA=d(159,145)/Math.max(1e-6,d(33,133));   // 影像左側的眼（模型 -x 眼）
+  const earB=d(386,374)/Math.max(1e-6,d(263,362));  // 影像右側的眼（模型 +x 眼）
+  const jaw=Math.max(0,Math.min(1,(d(13,14)/t.distanceTo(c)-0.015)/0.16));
+  return {center,q,unit,earA,earB,jaw};
+}
+return {ANIMALS,makeHead,setExpr,poseFromLandmarks};
+}
+/*=== HEADS-END ===*/
 
-/* ------------------------- 以下為相機 / 追蹤 ------------------------- */
-
+/* ------------------------- 相機 / 追蹤 / 合成 ------------------------- */
+const KIT=createHeadKit(THREE);
 const CDNS=[
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18",
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",
@@ -450,267 +375,188 @@ const MODELS=[
 ];
 const $=id=>document.getElementById(id);
 const vid=$("vid"), cv=$("cv"), ctx=cv.getContext("2d");
-const S={ preset:"leopard", facing:"user", size:1.36, up:0.04, dots:false, off:false,
-          fps:0, faces:0, running:false, vision:null, wasm:null, lm:null, lastT:-1 };
+const S={ preset:"leopard", facing:"user", size:1, up:0, turn:1, dots:false, off:false, running:false,
+          vision:null, wasm:null, lm:null, lastT:-1, last:null };
 
-// 選單
+// --- WebGL ---
+const gl=document.createElement("canvas");
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas:gl,alpha:true,antialias:true,preserveDrawingBuffer:true}); }catch(e){ renderer=null; }
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,1.35); dl.position.set(0.3,0.7,1); scene.add(dl);
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,1,20000); cam.position.z=8000;
+if(renderer){ renderer.setPixelRatio(1); renderer.setClearColor(0x000000,0); }
+function glResize(w,h){
+  if(gl.width===w && gl.height===h) return;
+  renderer.setSize(w,h,false);
+  cam.left=-w/2; cam.right=w/2; cam.top=h/2; cam.bottom=-h/2; cam.updateProjectionMatrix();
+}
+const heads=[];
+function rebuild(){
+  for(const h of heads) scene.remove(h.root);
+  heads.length=0;
+  for(let i=0;i<3;i++){ const h=KIT.makeHead(S.preset); h.root.visible=false; scene.add(h.root); heads.push(h); }
+}
+
+// --- UI ---
 const picker=$("picker");
-for(const k of Object.keys(PRESETS)){
-  const b=document.createElement("button");
-  b.className="chip"+(k===S.preset?" on":"");
-  b.textContent=PRESETS[k].emoji+" "+PRESETS[k].name;
-  b.onclick=()=>{ S.preset=k; [...picker.children].forEach(c=>c.classList.remove("on")); b.classList.add("on"); };
+for(const k of Object.keys(KIT.ANIMALS)){
+  const A=KIT.ANIMALS[k], b=document.createElement("button");
+  b.className="chip"+(k===S.preset?" on":""); b.textContent=A.emoji+" "+A.name;
+  b.onclick=()=>{ S.preset=k; [...picker.children].forEach(c=>c.classList.remove("on")); b.classList.add("on"); rebuild(); };
   picker.appendChild(b);
 }
 $("bGear").onclick=()=>$("panel").classList.toggle("on");
-$("sSize").oninput=e=>{ S.size=e.target.value/100; $("vSize").textContent=e.target.value+"%"; };
-$("sUp").oninput=e=>{ S.up=e.target.value/100; $("vUp").textContent=e.target.value; };
-$("vSize").textContent="136%"; $("vUp").textContent="4";
+const bind=(id,lab,fn,fmt)=>{ const el=$(id); const f=()=>{ fn(+el.value); $(lab).textContent=fmt(+el.value); }; el.oninput=f; f(); };
+bind("sSize","vSize",v=>S.size=v/100,v=>v+"%");
+bind("sUp","vUp",v=>S.up=v/100,v=>String(v));
+bind("sTurn","vTurn",v=>S.turn=v/100,v=>v+"%");
 $("tDots").onchange=e=>S.dots=e.target.checked;
 $("tOff").onchange=e=>S.off=e.target.checked;
-
-function say(t){ $("status").innerHTML=t; }
-function hint(t){ $("hint").textContent=t||""; }
+const say=t=>$("status").innerHTML=t, hint=t=>$("hint").textContent=t||"";
 
 async function loadVision(){
   let last;
-  for(const base of CDNS){
-    try{ const mod=await import(base+"/vision_bundle.mjs"); return {mod,wasm:base+"/wasm"}; }
-    catch(e){ last=e; }
-  }
+  for(const base of CDNS){ try{ return {mod:await import(base+"/vision_bundle.mjs"),wasm:base+"/wasm"}; }catch(e){ last=e; } }
   throw last||new Error("CDN 無法載入");
 }
 async function makeLandmarker(buffer){
   const {FaceLandmarker,FilesetResolver}=S.vision;
   const fs=await FilesetResolver.forVisionTasks(S.wasm);
-  const srcs = buffer ? [buffer] : MODELS;
   let last;
-  for(const src of srcs){
-    for(const delegate of ["GPU","CPU"]){
-      try{
-        const base = (src instanceof ArrayBuffer)
-          ? {modelAssetBuffer:new Uint8Array(src), delegate}
-          : {modelAssetPath:src, delegate};
-        return await FaceLandmarker.createFromOptions(fs,{
-          baseOptions:base, runningMode:"VIDEO", numFaces:3,
-          minFaceDetectionConfidence:0.4, minTrackingConfidence:0.4
-        });
-      }catch(e){ last=e; }
-    }
+  for(const src of (buffer?[buffer]:MODELS)) for(const delegate of ["GPU","CPU"]){
+    try{
+      const base=(src instanceof ArrayBuffer)?{modelAssetBuffer:new Uint8Array(src),delegate}:{modelAssetPath:src,delegate};
+      return await FaceLandmarker.createFromOptions(fs,{baseOptions:base,runningMode:"VIDEO",numFaces:3,
+        minFaceDetectionConfidence:0.4,minFacePresenceConfidence:0.4,minTrackingConfidence:0.4});
+    }catch(e){ last=e; }
   }
   throw last||new Error("模型載入失敗");
 }
-
 async function openCam(){
   if(vid.srcObject) vid.srcObject.getTracks().forEach(t=>t.stop());
-  const st=await navigator.mediaDevices.getUserMedia({
-    audio:false,
-    video:{ facingMode:S.facing, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30} }
-  });
-  vid.srcObject=st; await vid.play();
+  vid.srcObject=await navigator.mediaDevices.getUserMedia({audio:false,
+    video:{facingMode:S.facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+  await vid.play();
 }
-
 $("go").onclick=()=>start();
-$("file").onchange=async e=>{
-  const f=e.target.files[0]; if(!f) return;
-  say("讀取模型檔…"); try{ await start(await f.arrayBuffer()); }catch(err){ say("還是失敗："+err.message); }
-};
+$("file").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; say("讀取模型檔…"); await start(await f.arrayBuffer()); };
 
 async function start(buf){
   if(!(buf instanceof ArrayBuffer)) buf=null;
   const btn=$("go"); btn.disabled=true;
   try{
-    if(!window.isSecureContext) throw new Error("這個網址不是 https，手機瀏覽器不允許開相機。請用 https 的網址開啟。");
+    if(!window.isSecureContext) throw new Error("這個網址不是 https，手機瀏覽器不允許開相機。");
+    if(!renderer) throw new Error("這個瀏覽器不支援 3D（WebGL），請換 Safari 或 Chrome。");
     say("開啟相機…"); await openCam();
     if(!S.vision){ say("下載臉部追蹤程式…"); const v=await loadVision(); S.vision=v.mod; S.wasm=v.wasm; }
-    say("下載 AI 模型…（第一次約需 5–15 秒，之後會有快取）");
+    say("下載 AI 模型…（第一次約需 5–15 秒）");
     S.lm=await makeLandmarker(buf);
-    $("gate").style.display="none"; S.running=true; hint("把臉對準鏡頭");
-    requestAnimationFrame(loop);
+    rebuild();
+    $("gate").style.display="none"; S.running=true; requestAnimationFrame(loop);
   }catch(e){
     btn.disabled=false;
-    const n=e&&e.name, raw=(e&&e.message)||String(e);
-    let m, showFile=false;
-    if(n==="NotAllowedError"||n==="SecurityError")
-      m="相機權限被拒絕。請在瀏覽器網址列旁的設定裡允許這個網站使用相機，然後重新整理再按開始。";
-    else if(n==="NotFoundError"||n==="OverconstrainedError"||/device not found/i.test(raw))
-      m="找不到可用的相機。這台裝置可能沒有鏡頭，或鏡頭正被其他程式使用。請改用手機開啟。";
-    else if(n==="NotReadableError")
-      m="相機被其他程式佔用了。請先關掉其他用到相機的 App 再重試。";
-    else { m="載入失敗："+raw; showFile=true; }
-    say("⚠️ "+m);
-    $("fallback").style.display = showFile ? "block" : "none";
+    const n=e&&e.name, raw=(e&&e.message)||String(e); let m, showFile=false;
+    if(n==="NotAllowedError"||n==="SecurityError") m="相機權限被拒絕。請在瀏覽器設定允許這個網站使用相機，重新整理後再按開始。";
+    else if(n==="NotFoundError"||n==="OverconstrainedError"||/device not found/i.test(raw)) m="找不到可用的相機。這台裝置可能沒有鏡頭，或鏡頭正被其他程式使用。請改用手機開啟。";
+    else if(n==="NotReadableError") m="相機被其他程式佔用了。請先關掉其他用到相機的 App 再重試。";
+    else { m="載入失敗："+raw; showFile=/model|fetch|模型/i.test(raw); }
+    say("⚠️ "+m); $("fallback").style.display=showFile?"block":"none";
   }
 }
 
-// ---- 幾何小工具 ----
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
-function sm(prev,next,k){ return prev==null?next:prev+(next-prev)*k; }
-
-const trackers=[];
-function paramsFor(L,toPx){
-  const P=i=>toPx(L[i]);
-  const p10=P(10), p152=P(152), p234=P(234), p454=P(454), p1=P(1);
-  const e1o=P(33), e1i=P(133), e1u=P(159), e1d=P(145);
-  const e2o=P(263), e2i=P(362), e2u=P(386), e2d=P(374);
-  const faceW=dist(p234,p454), faceH=dist(p10,p152);
-  let rx=(p454.x-p234.x)/faceW, ry=(p454.y-p234.y)/faceW;
-  if(rx<0){ rx=-rx; ry=-ry; }   // 前鏡頭鏡像時 234/454 在畫面上左右對調，統一成「指向螢幕右」
-  const ux=(p10.x-p152.x)/faceH, uy=(p10.y-p152.y)/faceH;
-  const cx=(p10.x+p152.x)/2, cy=(p10.y+p152.y)/2;
-  const nd={x:p1.x-cx,y:p1.y-cy};
-  const yaw=clamp((nd.x*rx+nd.y*ry)/(faceW*0.5)*1.25,-1,1);
-  const pitch=clamp(-((nd.x*ux+nd.y*uy)/(faceH*0.5)+0.21)*1.6,-1,1);
-  const earA=dist(e1u,e1d)/Math.max(1e-6,dist(e1o,e1i));   // 33 側的眼
-  const earB=dist(e2u,e2d)/Math.max(1e-6,dist(e2o,e2i));   // 263 側的眼
-  const aIsScreenLeft=(e1o.x+e1i.x) < (e2o.x+e2i.x);
-  const earL=aIsScreenLeft?earA:earB, earR=aIsScreenLeft?earB:earA;   // L/R 皆指畫面上的左/右
-  const jaw=clamp((dist(P(13),P(14))/faceH-0.012)/0.17,0,1);
-  const smile=clamp((dist(P(61),P(291))/faceW-0.42)/0.17,0,1);
-  return {cx,cy,faceW,faceH,angle:Math.atan2(ry,rx),yaw,pitch,earL,earR,jaw,smile,
-          eyeL:{x:(e1o.x+e1i.x)/2,y:(e1o.y+e1i.y)/2}, eyeR:{x:(e2o.x+e2i.x)/2,y:(e2o.y+e2i.y)/2}};
-}
+// --- 追蹤與平滑 ---
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 function openness(ear,t){
-  t.max = t.max==null ? ear : Math.max(ear, t.max*0.995);
-  const r = ear/Math.max(1e-6,t.max);
-  const a=0.50,b=0.80, x=clamp((r-a)/(b-a),0,1);
-  return x*x*(3-2*x);
+  t.max=t.max==null?ear:Math.max(ear,t.max*0.996);
+  const x=clamp((ear/Math.max(1e-6,t.max)-0.50)/0.30,0,1); return x*x*(3-2*x);
 }
-
+const trackers=[];
 function loop(now){
   if(!S.running) return;
   requestAnimationFrame(loop);
-  if(vid.readyState<2) return;
-
+  if(vid.readyState<2||!vid.videoWidth) return;
+  const vw=vid.videoWidth, vh=vid.videoHeight;
   const dpr=Math.min(2,window.devicePixelRatio||1);
   const W=Math.round(cv.clientWidth*dpr), H=Math.round(cv.clientHeight*dpr);
   if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
-  const vw=vid.videoWidth, vh=vid.videoHeight;
-  if(!vw) return;
-  const sc=Math.max(W/vw,H/vh), ox=(W-vw*sc)/2, oy=(H-vh*sc)/2;
-  const mirror = S.facing==="user";
+  glResize(vw,vh);
+  const sc=Math.max(W/vw,H/vh), ox=(W-vw*sc)/2, oy=(H-vh*sc)/2, mirror=S.facing==="user";
 
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,W,H);
+  let res=S.last;
+  if(vid.currentTime!==S.lastT){ S.lastT=vid.currentTime; try{ res=S.lm.detectForVideo(vid,now); }catch(e){} S.last=res; }
+  const faces=(res&&res.faceLandmarks)||[];
+
+  const dt=Math.min(0.08,(now-(S.prevNow||now))/1000); S.prevNow=now;
+  const kPose=1-Math.pow(0.001,dt*1.3), kEye=1-Math.pow(0.001,dt*3.5);
+  const used=new Set();
+  for(const L of faces){
+    const p=KIT.poseFromLandmarks(L,vw,vh,S.turn);
+    let ti=-1,best=1e9;
+    trackers.forEach((T,i)=>{ if(used.has(i)) return; const d=T.center.distanceTo(p.center); if(d<best&&d<p.unit*1.4){best=d;ti=i;} });
+    let T;
+    if(ti<0){ if(trackers.length>=3) continue; T={center:p.center.clone(),q:p.q.clone(),unit:p.unit,openA:1,openB:1,jaw:0,eA:{},eB:{}}; trackers.push(T); ti=trackers.length-1; }
+    else T=trackers[ti];
+    used.add(ti); T.miss=0;
+    T.center.lerp(p.center,kPose); T.q.slerp(p.q,kPose); T.unit+=(p.unit-T.unit)*kPose;
+    T.openA+=(openness(p.earA,T.eA)-T.openA)*kEye;
+    T.openB+=(openness(p.earB,T.eB)-T.openB)*kEye;
+    T.jaw+=(p.jaw-T.jaw)*kEye;
+  }
+  for(let i=trackers.length-1;i>=0;i--) if(!used.has(i)){ trackers[i].miss=(trackers[i].miss||0)+1; if(trackers[i].miss>10) trackers.splice(i,1); }
+
+  heads.forEach((h,i)=>{
+    const T=trackers[i];
+    if(!T||T.miss>0||S.off){ h.root.visible=false; return; }
+    h.root.visible=true;
+    h.root.position.set(T.center.x,T.center.y,0);
+    h.root.quaternion.copy(T.q);
+    h.root.scale.setScalar(T.unit*S.size);
+    h.inner.position.set(0,S.up,0);
+    KIT.setExpr(h,T.openA,T.openB,T.jaw);
+  });
+  renderer.render(scene,cam);
+
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   ctx.save();
   if(mirror){ ctx.translate(W,0); ctx.scale(-1,1); }
   ctx.drawImage(vid,ox,oy,vw*sc,vh*sc);
+  ctx.drawImage(gl,ox,oy,vw*sc,vh*sc);
+  if(S.dots){ ctx.fillStyle="#38f"; for(const L of faces) for(let j=0;j<L.length;j+=3) ctx.fillRect(ox+L[j].x*vw*sc-1.5,oy+L[j].y*vh*sc-1.5,3,3); }
   ctx.restore();
 
-  const toPx = p => ({ x: mirror ? W-(ox+p.x*vw*sc) : ox+p.x*vw*sc, y: oy+p.y*vh*sc });
-
-  let res=null;
-  const t=vid.currentTime;
-  if(t!==S.lastT){
-    S.lastT=t;
-    try{ res=S.lm.detectForVideo(vid,now); }catch(e){}
-    S.last=res;
-  } else res=S.last;
-
-  const faces=(res&&res.faceLandmarks)||[];
-  S.faces=faces.length;
-
-  const used=new Set();
-  const dt=Math.min(0.08,(now-(S.prevNow||now))/1000); S.prevNow=now;
-  const kPose=1-Math.pow(0.001,dt*1.1), kEye=1-Math.pow(0.001,dt*3.2);
-
-  for(const L of faces){
-    const q=paramsFor(L,toPx);
-    let ti=-1, best=1e9;
-    for(let i=0;i<trackers.length;i++){
-      if(used.has(i)) continue;
-      const d=Math.hypot(trackers[i].cx-q.cx,trackers[i].cy-q.cy);
-      if(d<best && d<q.faceW*1.4){ best=d; ti=i; }
-    }
-    let T;
-    if(ti<0){ T={}; trackers.push(T); ti=trackers.length-1; } else T=trackers[ti];
-    used.add(ti); T.miss=0;
-    T.cx=sm(T.cx,q.cx,kPose); T.cy=sm(T.cy,q.cy,kPose);
-    T.unit=sm(T.unit,q.faceW,kPose);
-    const a=q.angle; if(T.angle==null) T.angle=a;
-    T.angle=T.angle+Math.atan2(Math.sin(a-T.angle),Math.cos(a-T.angle))*kPose;
-    T.yaw=sm(T.yaw,q.yaw,kPose); T.pitch=sm(T.pitch,q.pitch,kPose);
-    T.smile=sm(T.smile,q.smile,kPose);
-    T.jaw=sm(T.jaw,q.jaw,kEye);
-    T.eL=T.eL||{}; T.eR=T.eR||{};
-    T.openL=sm(T.openL,openness(q.earL,T.eL),kEye);
-    T.openR=sm(T.openR,openness(q.earR,T.eR),kEye);
-    T.q=q;
-  }
-  for(let i=trackers.length-1;i>=0;i--){ if(!used.has(i)){ trackers[i].miss=(trackers[i].miss||0)+1; if(trackers[i].miss>12) trackers.splice(i,1); } }
-
-  if(!S.off){
-    for(const T of trackers){
-      if(T.miss>0 || T.unit==null) continue;
-      const unit=T.unit*S.size;
-      ctx.save();
-      ctx.translate(T.cx - Math.sin(T.angle)*0*unit, T.cy);
-      ctx.rotate(T.angle);
-      ctx.translate(0, -S.up*unit);
-      ctx.scale(unit,unit);
-      ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=0.06; ctx.shadowOffsetY=0.02;
-      drawAnimal(ctx,{preset:S.preset,openL:T.openL,openR:T.openR,jaw:T.jaw,
-                      smile:T.smile,yaw:T.yaw,pitch:T.pitch});
-      ctx.restore();
-    }
-  }
-  if(S.dots){
-    ctx.fillStyle="#38f";
-    for(const L of faces) for(let i=0;i<L.length;i+=3){ const p=toPx(L[i]); ctx.fillRect(p.x-1,p.y-1,2,2); }
-  }
-
   S.frames=(S.frames||0)+1;
-  if(!S.t0||now-S.t0>700){
-    $("vFps").textContent=Math.round(S.frames*1000/(now-(S.t0||now-700)));
-    $("vFace").textContent="臉 "+S.faces;
-    S.frames=0; S.t0=now;
-  }
+  if(!S.t0||now-S.t0>700){ $("vFps").textContent=Math.round(S.frames*1000/Math.max(1,now-(S.t0||now-700))); $("vFace").textContent="臉 "+faces.length; S.frames=0; S.t0=now; }
   hint(faces.length?"":"把臉對準鏡頭，光線亮一點更準");
 }
 
-// ---- 拍照 / 錄影 ----
+// --- 拍照 / 錄影 ---
 let rec=null, chunks=[], holdTimer=null;
-function flash(){ const f=$("flash"); f.style.transition="none"; f.style.opacity=.9;
-  requestAnimationFrame(()=>{ f.style.transition="opacity .35s"; f.style.opacity=0; }); }
-async function shot(){
-  flash();
-  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.94));
-  const file=new File([blob],"花豹_"+Date.now()+".jpg",{type:"image/jpeg"});
-  if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],title:"花豹相機"}); return; }catch(e){}
-  }
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+function flash(){ const f=$("flash"); f.style.transition="none"; f.style.opacity=.9; requestAnimationFrame(()=>{ f.style.transition="opacity .35s"; f.style.opacity=0; }); }
+async function saveBlob(blob,name,type){
+  const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"動物相機"}); return; }catch(e){} }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+async function shot(){ flash(); const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.94)); saveBlob(b,"動物相機_"+Date.now()+".jpg","image/jpeg"); }
 function recStart(){
   if(!cv.captureStream||!window.MediaRecorder) return;
-  const types=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
-  const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  const mt=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   if(!mt) return;
   chunks=[]; rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:6e6});
   rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
-  rec.onstop=async()=>{
-    const ext=mt.startsWith("video/mp4")?"mp4":"webm";
-    const blob=new Blob(chunks,{type:mt});
-    const file=new File([blob],"花豹_"+Date.now()+"."+ext,{type:mt});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file],title:"花豹相機"}); return; }catch(e){}
-    }
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
-  };
+  rec.onstop=()=>saveBlob(new Blob(chunks,{type:mt}),"動物相機_"+Date.now()+(mt.startsWith("video/mp4")?".mp4":".webm"),mt);
   rec.start(); $("shoot").classList.add("rec"); hint("錄影中…放開手指停止");
 }
 function recStop(){ if(rec&&rec.state!=="inactive") rec.stop(); rec=null; $("shoot").classList.remove("rec"); }
 const sh=$("shoot");
 const down=e=>{ e.preventDefault(); holdTimer=setTimeout(()=>{ holdTimer=null; recStart(); },420); };
-const up=e=>{ e.preventDefault();
-  if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; shot(); } else recStop(); };
-sh.addEventListener("touchstart",down,{passive:false});
-sh.addEventListener("touchend",up,{passive:false});
+const up=e=>{ e.preventDefault(); if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; shot(); } else recStop(); };
+sh.addEventListener("touchstart",down,{passive:false}); sh.addEventListener("touchend",up,{passive:false});
 sh.addEventListener("mousedown",down); sh.addEventListener("mouseup",up);
-$("bSwap").onclick=async()=>{ S.facing = S.facing==="user" ? "environment":"user";
-  try{ await openCam(); }catch(e){ S.facing = S.facing==="user" ? "environment":"user"; await openCam(); } };
+$("bSwap").onclick=async()=>{ S.facing=S.facing==="user"?"environment":"user";
+  try{ await openCam(); }catch(e){ S.facing=S.facing==="user"?"environment":"user"; await openCam(); } };
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) recStop(); });
 </script>
 </body>
