@@ -103,11 +103,11 @@ const ANIMALS={
   shiba:{name:"柴犬",emoji:"🐕",type:"dog",fur:"#D97F2E",furDark:"#A45116",light:"#FAF1E2",pattern:"shiba",
     mark:"#8C4110",iris:["#663B1A","#2B1508"],pupil:"round",nose:"#171413",lid:"#C46E24",furLen:0.021,dog:true,earStyle:"erect",seed:101},
   golden:{name:"黃金獵犬",emoji:"🦮",type:"dog",fur:"#DDA54C",furDark:"#B07424",light:"#F7E4BA",pattern:"golden",
-    mark:"#9C621B",iris:["#6E421D","#2C1709"],pupil:"round",nose:"#1D1816",lid:"#C9913B",furLen:0.028,dog:true,earStyle:"flop",seed:113},
+    mark:"#9C621B",iris:["#6E421D","#2C1709"],pupil:"round",nose:"#1D1816",lid:"#C9913B",furLen:0.026,dog:true,earStyle:"flop",seed:113},
   husky:{name:"哈士奇",emoji:"🐶",type:"dog",fur:"#32353D",furDark:"#1B1D22",light:"#F5F6F8",pattern:"husky",
     mark:"#181A1F",iris:["#9CE2FA","#2D7FB3"],pupil:"round",nose:"#181515",lid:"#292C33",furLen:0.025,dog:true,earStyle:"erect",seed:127},
   cow:{name:"乳牛",emoji:"🐄",type:"cow",fur:"#F5F2EC",furDark:"#C6BEB1",light:"#FFFFFF",pattern:"cow",
-    mark:"#191716",iris:["#5B3920","#221208"],pupil:"oval",nose:"#E3A3A0",lid:"#E5DFD5",furLen:0.013,herb:true,horns:true,seed:67},
+    mark:"#191716",iris:["#5B3920","#221208"],pupil:"oval",nose:"#E3A3A0",lid:"#E5DFD5",furLen:0.012,herb:true,horns:true,seed:67},
   sheep:{name:"綿羊",emoji:"🐑",type:"sheep",fur:"#F4EFE4",furDark:"#CFC5B4",light:"#FAF7F0",pattern:"wool",
     faceCol:"#E2CEB4",faceDark:"#B89F81",iris:["#D6A74A","#754D14"],pupil:"horiz",nose:"#C98E88",lid:"#D5BFA2",furLen:0.020,herb:true,wool:true,seed:83},
   whitecat:{name:"白貓",emoji:"🐱",type:"cat",fur:"#F0EDE7",furDark:"#C7C0B5",light:"#FCFBFA",pattern:"cap",
@@ -123,13 +123,11 @@ const ANIMALS={
 };
 for(const k in ANIMALS) ANIMALS[k].key=k;
 
-/* ---------- 工具 ---------- */
 function mul(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function rgba(hex,al){ const n=parseInt(hex.slice(1),16); return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+al+")"; }
 function mk(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
 
-/* ---------- 解剖比例 SDF ---------- */
 function sdE(p,c,r){
   const x=(p[0]-c[0])/r[0], y=(p[1]-c[1])/r[1], z=(p[2]-c[2])/r[2], k0=Math.sqrt(x*x+y*y+z*z);
   const x1=x/r[0], y1=y/r[1], z1=z/r[2], k1=Math.sqrt(x1*x1+y1*y1+z1*z1)||1e-6;
@@ -173,37 +171,37 @@ const SHAPE={
       [[0.086,-0.165,0.35],[0.12,0.088,0.105],0.035,1]
     ], eye:[0.215,0.048], er:0.138, nose:-0.085, earX:0.33, earZ:-0.25 },
   dog:{ parts:[
-      [[0,0.18,-0.34],[0.49,0.44,0.61],0.12],          // 犬類頭顱
-      [[0,-0.05,-0.54],[0.47,0.44,0.51],0.14],         // 後腦包覆
-      [[0,-0.36,-0.41],[0.35,0.24,0.38],0.14],         // 收斂喉部不臃腫
-      [[0.26,-0.10,-0.06],[0.26,0.23,0.33],0.12,1],    // 臉頰
-      [[0,0.19,0.08],[0.23,0.10,0.17],0.08],           // 額頭
-      [[0.165,0.16,0.11],[0.135,0.068,0.15],0.06,1],   // 眉骨
-      [[0,0.005,0.31],[0.118,0.130,0.26],0.065],       // 明顯伸長的狗鼻樑
-      [[0,-0.110,0.41],[0.160,0.120,0.25],0.07],       // 狗口吻
-      [[0.074,-0.145,0.50],[0.095,0.072,0.10],0.035,1] // 嘴墊
-    ], eye:[0.185,0.068], er:0.096, nose:-0.055, earX:0.30, earZ:-0.20 },
+      [[0,0.18,-0.34],[0.46,0.42,0.58],0.12],
+      [[0,-0.04,-0.54],[0.44,0.40,0.48],0.14],
+      [[0,-0.25,-0.50],[0.27,0.18,0.28],0.14],
+      [[0.21,-0.08,-0.08],[0.20,0.19,0.29],0.12,1],
+      [[0,0.19,0.08],[0.22,0.10,0.17],0.08],
+      [[0.165,0.16,0.11],[0.130,0.068,0.15],0.06,1],
+      [[0,0.005,0.31],[0.115,0.125,0.26],0.065],
+      [[0,-0.110,0.40],[0.152,0.115,0.24],0.07],
+      [[0.070,-0.140,0.49],[0.090,0.068,0.095],0.035,1]
+    ], eye:[0.185,0.068], er:0.096, nose:-0.055, earX:0.29, earZ:-0.20 },
   cow:{ parts:[
-      [[0,0.18,-0.35],[0.47,0.44,0.62],0.12],          // 較修長的牛頭顱
-      [[0,-0.04,-0.56],[0.46,0.43,0.52],0.14],         // 後腦
-      [[0,-0.37,-0.42],[0.34,0.24,0.36],0.14],         // 適度收斂的牛頸（不再像大氣球）
-      [[0,0.22,0.06],[0.26,0.105,0.18],0.08],          // 額頂
-      [[0.20,0.15,0.09],[0.14,0.068,0.16],0.06,1],     // 眉骨
-      [[0.25,-0.10,-0.06],[0.24,0.23,0.33],0.12,1],    // 較瘦削的牛臉頰
-      [[0,-0.025,0.28],[0.155,0.190,0.27],0.08],       // 修長牛鼻樑
-      [[0,-0.150,0.40],[0.225,0.135,0.25],0.08],       // 寬厚方正牛吻
-      [[0.105,-0.158,0.46],[0.130,0.095,0.135],0.04,1]
-    ], eye:[0.220,0.072], er:0.096, nose:-0.128, earX:0.42, earY:0.12, earZ:-0.21 },
+      [[0,0.17,-0.35],[0.45,0.42,0.60],0.12],
+      [[0,-0.03,-0.56],[0.44,0.40,0.50],0.14],
+      [[0,-0.25,-0.52],[0.28,0.18,0.28],0.14],
+      [[0,0.22,0.06],[0.25,0.105,0.18],0.08],
+      [[0.20,0.15,0.09],[0.14,0.068,0.16],0.06,1],
+      [[0.23,-0.06,-0.08],[0.21,0.19,0.31],0.12,1],
+      [[0,-0.025,0.27],[0.150,0.180,0.27],0.08],
+      [[0,-0.145,0.39],[0.215,0.125,0.24],0.08],
+      [[0.100,-0.152,0.44],[0.125,0.090,0.130],0.04,1]
+    ], eye:[0.218,0.072], er:0.096, nose:-0.124, earX:0.41, earY:0.08, earZ:-0.20 },
   sheep:{ parts:[
-      [[0,0.17,-0.34],[0.50,0.46,0.62],0.12],          // 綿羊頭骨
-      [[0,-0.05,-0.56],[0.48,0.45,0.52],0.14],
-      [[0,-0.37,-0.40],[0.35,0.25,0.37],0.14],
-      [[0.25,-0.10,-0.06],[0.25,0.23,0.33],0.12,1],
+      [[0,0.17,-0.34],[0.48,0.44,0.60],0.12],
+      [[0,-0.04,-0.56],[0.46,0.42,0.50],0.14],
+      [[0,-0.26,-0.50],[0.28,0.19,0.28],0.14],
+      [[0.22,-0.08,-0.08],[0.22,0.20,0.30],0.12,1],
       [[0,0.17,0.08],[0.23,0.095,0.17],0.08],
       [[0.185,0.145,0.10],[0.13,0.065,0.15],0.06,1],
-      [[0,0.01,0.25],[0.128,0.18,0.24],0.07],
-      [[0,-0.135,0.36],[0.155,0.125,0.23],0.07]
-    ], eye:[0.215,0.066], er:0.098, nose:-0.112, earX:0.40, earY:0.11, earZ:-0.20 }
+      [[0,0.01,0.25],[0.128,0.175,0.24],0.07],
+      [[0,-0.130,0.36],[0.150,0.118,0.23],0.07]
+    ], eye:[0.215,0.066], er:0.098, nose:-0.110, earX:0.40, earY:0.10, earZ:-0.20 }
 };
 
 function baseSDF(S){
@@ -237,7 +235,6 @@ function sdfMesh(sdf,c,ws,hs,rMax){
   g.computeBoundingSphere(); return g;
 }
 
-/* 立體凹面耳廓（貓科、犬科直立耳、牛羊葉片耳） */
 function makeEarGeo(type){
   const cat=type==="cat", dog=type==="dog", herb=type==="cow"||type==="sheep";
   const g=new THREE.SphereGeometry(1,36,22), P=g.attributes.position;
@@ -274,35 +271,34 @@ function makeEarGeo(type){
   g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 
-/* 黃金獵犬專屬：柔軟垂墜的獵犬耳（由耳根向下自然垂掛） */
+/* 黃金獵犬：顯眼、自然垂在臉頰兩側的毛絨大垂耳 */
 function makeFlopEarGeo(s){
-  const g=new THREE.SphereGeometry(1,32,22), P=g.attributes.position;
+  const g=new THREE.SphereGeometry(1,34,24), P=g.attributes.position;
   for(let i=0;i<P.count;i++){
     const x=P.getX(i), y=P.getY(i), z=P.getZ(i);
-    const t=(1-y)*0.5; // 0 在頂部耳根，1 在底部耳尖
-    const w=0.085 + Math.sin(Math.pow(t,0.75)*Math.PI)*0.075;
-    const ny=0.03 - t*0.46;
-    const flare=s*Math.pow(t,1.2)*0.058;
-    const nx=x*w*0.52 + flare;
-    const nz=z*0.042*(1-t*0.4) + Math.sin(t*Math.PI)*0.028 + t*0.04;
+    const t=(1-y)*0.5;
+    const w=0.10 + Math.sin(Math.pow(t,0.65)*Math.PI)*0.135;
+    const ny=0.04 - t*0.54;
+    const flare=s*(0.025 + Math.sin(t*Math.PI*0.78)*0.095);
+    const nx=x*0.044*(1-t*0.32) + flare;
+    const nz=z*w*0.58 + Math.sin(t*Math.PI*0.85)*0.065;
     P.setXYZ(i,nx,ny,nz);
   }
   g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 
-/* 立體皮革鼻鏡（依動物類型調整） */
 function makeNoseGeo(type){
   const cat=type==="cat", lion=type==="lion", dog=type==="dog", cow=type==="cow", sheep=type==="sheep";
   const g=new THREE.SphereGeometry(1,34,24), P=g.attributes.position;
-  const w=cat?0.066:(lion?0.120:(dog?0.095:(cow?0.180:(sheep?0.072:0.104))));
-  const h=cat?0.043:(lion?0.064:(dog?0.064:(cow?0.090:(sheep?0.046:0.066))));
+  const w=cat?0.066:(lion?0.120:(dog?0.095:(cow?0.178:(sheep?0.072:0.104))));
+  const h=cat?0.043:(lion?0.064:(dog?0.064:(cow?0.088:(sheep?0.046:0.066))));
   for(let i=0;i<P.count;i++){
     let x=P.getX(i), y=P.getY(i), z=P.getZ(i);
     if(cow){
       const nx=x*w*(0.90+0.12*Math.cos(y*1.4));
       const ny=y*h*(1-0.10*x*x);
       const groove=y<0.1 ? Math.exp(-x*x*18)*(0.1-y)*0.012 : 0;
-      const nz=z*0.052*(0.78+0.22*Math.cos(x*1.2)) - groove;
+      const nz=z*0.050*(0.78+0.22*Math.cos(x*1.2)) - groove;
       P.setXYZ(i,nx,ny,nz);
     }else if(dog){
       const topT=0.62+0.38*Math.max(-0.4,y);
@@ -331,7 +327,6 @@ function makeNoseGeo(type){
   g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 
-/* 乳牛立體彎角（較粗實且向兩側外展微揚） */
 function makeHornGeo(s){
   const curve=new THREE.QuadraticBezierCurve3(
     new THREE.Vector3(0,-0.04,0),
@@ -379,7 +374,6 @@ function hornCanvas(){
   return c;
 }
 
-/* ---------- 高解析度毛皮與臉部貼圖 ---------- */
 const TW=1536, TH=768;
 const sinV=v=>Math.max(0.22,Math.sin(v*Math.PI));
 function wraps(g,fn){ for(const dx of [-TW,0,TW]){ g.save(); g.translate(dx,0); fn(); g.restore(); } }
@@ -426,17 +420,9 @@ function cowPatch(g,u,v,rad,r,col){
   wraps(g,()=>{
     g.save(); g.translate(u*TW,v*TH); g.scale(sx,1); g.rotate(r()*6.283);
     g.fillStyle=col;
-    const pts=12, ang0=r()*6.283;
-    g.beginPath();
-    for(let k=0;k<pts;k++){
-      const th=ang0+k/pts*6.283, rr=rad*(0.62+r()*0.58);
-      const px=Math.cos(th)*rr, py=Math.sin(th)*rr*0.78;
-      if(k===0) g.moveTo(px,py); else g.lineTo(px,py);
-    }
-    g.closePath(); g.fill();
-    for(let k=0;k<3;k++){
-      const th=r()*6.283, d=rad*(0.52+r()*0.40);
-      g.beginPath(); g.ellipse(Math.cos(th)*d,Math.sin(th)*d*0.78,rad*0.38,rad*0.26,r()*3,0,6.283); g.fill();
+    for(let k=0;k<4;k++){
+      const th=r()*6.283, d=k===0?0:rad*(0.28+r()*0.38);
+      g.beginPath(); g.ellipse(Math.cos(th)*d,Math.sin(th)*d*0.78,rad*(0.45+r()*0.35),rad*(0.34+r()*0.28),r()*3,0,6.283); g.fill();
     }
     g.restore();
   });
@@ -452,7 +438,7 @@ function bodyCanvas(a){
   g.fillStyle=gr; g.fillRect(0,0,TW,TH*0.44);
   gr=g.createLinearGradient(0,TH*0.58,0,TH);
   gr.addColorStop(0,rgba(a.light,0));
-  gr.addColorStop(1,rgba(a.key==="lion"?"#341A08":a.light,a.key==="lion"?0.96:0.96));
+  gr.addColorStop(1,rgba(a.key==="lion"?"#341A08":a.light,0.96));
   g.fillStyle=gr; g.fillRect(0,TH*0.58,TW,TH*0.42);
   if(a.pattern==="rosette"){
     const N=a.key==="snow"?135:195, big=a.key==="snow"?24:18;
@@ -468,9 +454,9 @@ function bodyCanvas(a){
       wraps(g,()=>{ g.save(); g.translate(u*TW,v*TH); g.scale(rx*TW,ry*TH); const q=g.createRadialGradient(0,0,0,0,0,1);
         q.addColorStop(0,rgba(a.mark,al)); q.addColorStop(1,rgba(a.mark,0)); g.fillStyle=q; g.beginPath(); g.arc(0,0,1,0,6.283); g.fill(); g.restore(); }); }
   }else if(a.pattern==="cow"){
-    for(let i=0;i<18;i++){
-      const u=r(), v=0.14+r()*0.64;
-      cowPatch(g,u,v,44+r()*58,r,a.mark);
+    for(let i=0;i<16;i++){
+      const u=r(), v=0.14+r()*0.62;
+      cowPatch(g,u,v,42+r()*52,r,a.mark);
     }
   }else if(a.pattern==="wool"){
     for(let i=0;i<2200;i++){
@@ -482,7 +468,6 @@ function bodyCanvas(a){
       });
     }
   }else if(a.pattern==="shiba"||a.pattern==="husky"){
-    // 後腦與背部深色，下半部、臉側與喉部漸層米白
     gr=g.createLinearGradient(0,TH*0.50,0,TH);
     gr.addColorStop(0,rgba(a.light,0));
     gr.addColorStop(0.55,rgba(a.light,0.92));
@@ -493,7 +478,6 @@ function bodyCanvas(a){
   return c;
 }
 
-/* 臉部正面投影貼圖 */
 const FR={x0:-0.72,y0:-0.62,w:1.44,h:1.40}, FW=1024, FH=1024;
 function faceCanvas(a,F){
   const c=mk(FW,FH), g=c.getContext("2d"), r=mul(a.seed+7);
@@ -540,34 +524,25 @@ function faceCanvas(a,F){
   g.fillStyle=q; g.beginPath(); g.arc(0,0,1,0,6.283); g.fill(); g.restore();
 
   if(a.key==="cow"){
-    // 邊緣俐落的乳牛黑白斑塊（不對稱覆蓋左眼與右耳額側，中央留白鼻樑）
-    const sharpPatch=(pts,col)=>{
-      g.fillStyle=col;
-      g.beginPath();
-      pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));
-      g.closePath(); g.fill();
-      for(let i=0;i<pts.length;i++){
-        const p0=pts[i], p1=pts[(i+1)%pts.length];
-        for(let k=0;k<22;k++){
-          const t=r(), px=p0[0]+(p1[0]-p0[0])*t+(r()-0.5)*0.025, py=p0[1]+(p1[1]-p0[1])*t+(r()-0.5)*0.025;
-          g.strokeStyle=col; g.lineWidth=1.5+r()*1.8;
-          g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+(r()-0.5)*0.032),Y(py+(r()-0.5)*0.032)); g.stroke();
-        }
+    // 平滑圓潤的乳牛斑塊（以柔邊大橢圓組合成自然牧場乳牛花紋，沒有生硬多邊形折角）
+    const smoothSpot=(blobs)=>{
+      for(const [cx,cy,rx,ry,rot] of blobs){
+        g.save(); g.translate(X(cx),Y(cy)); g.rotate(rot||0); g.scale(S(rx),S(ry));
+        const sq=g.createRadialGradient(0,0,0,0,0,1);
+        sq.addColorStop(0,a.mark); sq.addColorStop(0.88,a.mark); sq.addColorStop(1,rgba(a.mark,0));
+        g.fillStyle=sq; g.beginPath(); g.arc(0,0,1,0,6.283); g.fill(); g.restore();
       }
     };
-    sharpPatch([[-0.56,0.42],[-0.16,0.44],[-0.08,0.24],[-0.09,0.02],[-0.16,-0.12],[-0.38,-0.15],[-0.56,-0.02]],a.mark);
-    sharpPatch([[0.18,0.44],[0.56,0.42],[0.56,0.08],[0.42,-0.02],[0.32,0.12],[0.24,0.28]],a.mark);
-    // 鼻樑兩側淡陰影
-    for(const s of [-1,1]) blob(s*0.11,0.0,0.055,0.16,a.furDark,0.22);
-    // 柔和寬粉紅牛吻區（平順銜接，不再是兩層凸出肉塊）
-    blob(0,-0.21,0.25,0.13,"#E9B6B3",0.92);
-    blob(0,-0.29,0.18,0.08,"#E2A4A1",0.88);
-    // 柔和溫馴眼眶
+    smoothSpot([[-0.34,0.18,0.22,0.24,-0.25],[-0.26,0.06,0.16,0.18,0.20],[-0.42,-0.02,0.18,0.16,-0.15]]);
+    smoothSpot([[0.36,0.26,0.20,0.20,0.30],[0.42,0.12,0.16,0.15,-0.20]]);
+    for(const s of [-1,1]) blob(s*0.11,0.0,0.055,0.16,a.furDark,0.20);
+    blob(0,-0.20,0.25,0.12,"#E9B6B3",0.92);
+    blob(0,-0.27,0.18,0.08,"#E2A4A1",0.86);
     for(const s of [-1,1]){
-      blob(s*ex,ey,er*1.12,er*0.80,"#1c130d",0.42,s*-0.08);
-      taper([[s*(ex-er*0.80),ey+er*0.14],[s*ex,ey+er*0.42],[s*(ex+er*0.84),ey+er*0.16]],0.012,"#17100b",0.76);
+      blob(s*ex,ey,er*1.10,er*0.76,"#1c130d",0.40,s*-0.08);
+      taper([[s*(ex-er*0.78),ey+er*0.14],[s*ex,ey+er*0.40],[s*(ex+er*0.82),ey+er*0.16]],0.011,"#17100b",0.74);
     }
-    line([[-0.15,-0.270],[-0.07,-0.282],[0,-0.280],[0.07,-0.282],[0.15,-0.270]],0.011,"#8f5452",0.78);
+    line([[-0.14,-0.255],[-0.06,-0.266],[0,-0.264],[0.06,-0.266],[0.14,-0.255]],0.010,"#8f5452",0.75);
     for(let i=0;i<14000;i++){
       const px=(r()-0.5)*FR.w, py=(r()-0.5)*FR.h+0.06;
       const len=0.008+r()*0.014, ang=Math.atan2(py+0.12,px);
@@ -579,34 +554,28 @@ function faceCanvas(a,F){
 
   if(a.dog){
     if(a.key==="shiba"){
-      // 柴犬經典裏白（Urajiro）：奶油白兩頰與口吻 + 可愛豆豆眉 + 微紅鼻樑
       blob(0,-0.17,0.24,0.16,a.light,0.98);
       for(const s of [-1,1]){
         blob(s*0.24,-0.17,0.20,0.16,a.light,0.96,s*-0.22);
         blob(s*0.12,0.03,0.095,0.11,a.light,0.72,s*0.35);
-        // 柴犬招牌圓潤豆豆眉
         blob(s*(ex-0.025),ey+er*1.28,0.056,0.038,a.light,0.95,s*-0.20);
-        // 柔和橘棕眼下陰影
         blob(s*0.095,-0.02,0.045,0.13,a.furDark,0.24);
       }
       blob(0,0.34,0.34,0.22,a.fur,0.75);
     }else if(a.key==="golden"){
-      // 黃金獵犬：柔和奶油淺金口吻與眼眉暈染
-      blob(0,-0.18,0.23,0.16,a.light,0.82);
+      blob(0,-0.17,0.22,0.15,a.light,0.82);
       for(const s of [-1,1]){
-        blob(s*0.20,-0.17,0.17,0.14,a.light,0.68);
+        blob(s*0.19,-0.16,0.16,0.13,a.light,0.68);
         blob(s*ex,ey+er*1.16,0.085,0.045,a.light,0.62,s*-0.18);
         blob(s*0.095,-0.01,0.050,0.14,a.furDark,0.28);
       }
       blob(0,0.36,0.36,0.24,a.furDark,0.26);
     }else if(a.key==="husky"){
-      // 哈士奇：深炭黑頭罩 + 中央純白額火紋（三叉火焰）+ 純白雙頰與口吻
       blob(0,0.32,0.46,0.30,a.fur,0.98);
       for(const s of [-1,1]){
         blob(s*ex,ey+0.02,er*1.45,er*1.20,a.fur,0.95,s*-0.18);
         blob(s*0.36,0.14,0.18,0.24,a.fur,0.92);
       }
-      // 額頭純白火焰 Blaze + 白眉點
       blob(0,0.10,0.085,0.22,a.light,0.96);
       blob(0,0.30,0.055,0.15,a.light,0.92);
       for(const s of [-1,1]){
@@ -616,13 +585,12 @@ function faceCanvas(a,F){
       }
       blob(0,-0.16,0.24,0.18,a.light,0.98);
     }
-    // 狗狗親切眼眶與微笑嘴線
     for(const s of [-1,1]){
-      blob(s*ex,ey,er*1.18,er*0.84,"#150e08",0.58,s*-0.12);
-      taper([[s*(ex-er*0.78),ey+er*0.16],[s*ex,ey+er*0.44],[s*(ex+er*0.84),ey+er*0.18]],0.013,"#120a05",0.82);
+      blob(s*ex,ey,er*1.14,er*0.80,"#150e08",0.52,s*-0.12);
+      taper([[s*(ex-er*0.78),ey+er*0.16],[s*ex,ey+er*0.44],[s*(ex+er*0.84),ey+er*0.18]],0.013,"#120a05",0.80);
     }
-    line([[0,F.noseY-0.032],[0,-0.215]],0.011,"#16100d",0.90);
-    for(const s of [-1,1]) line([[0,-0.215],[s*0.045,-0.236],[s*0.098,-0.226],[s*0.148,-0.196]],0.012,"#16100d",0.90);
+    line([[0,F.noseY-0.032],[0,-0.205]],0.011,"#16100d",0.90);
+    for(const s of [-1,1]) line([[0,-0.205],[s*0.045,-0.226],[s*0.098,-0.216],[s*0.142,-0.190]],0.012,"#16100d",0.90);
     for(let i=0;i<14000;i++){
       const px=(r()-0.5)*FR.w, py=(r()-0.5)*FR.h+0.08;
       const len=0.010+r()*0.016, ang=Math.atan2(py+0.12,px);
@@ -713,24 +681,21 @@ function faceCanvas(a,F){
 
   for(let i=0;i<16000;i++){
     const px=(r()-0.5)*FR.w, py=(r()-0.5)*FR.h+0.08;
-    const len=0.010+r()*0.018;
-    const ang=Math.atan2(py+0.12,px);
-    const dx=Math.cos(ang)*len, dy=Math.sin(ang)*len;
+    const len=0.010+r()*0.018, ang=Math.atan2(py+0.12,px);
     g.strokeStyle=r()<0.5?rgba(a.light,0.10):rgba(a.furDark,0.14);
     g.lineWidth=0.95;
-    g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+dx),Y(py+dy)); g.stroke();
+    g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+Math.cos(ang)*len),Y(py+Math.sin(ang)*len)); g.stroke();
   }
   return c;
 }
 
-/* 漸層下顎貼圖 */
 function jawCanvas(a){
   const W=256,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(a.seed+43);
   const gr=g.createLinearGradient(0,0,0,H);
   if(a.key==="lion"){
     gr.addColorStop(0.0,"#B89566"); gr.addColorStop(0.22,a.fur); gr.addColorStop(0.55,a.furDark); gr.addColorStop(1.0,"#2B1407");
   }else if(a.key==="cow"){
-    gr.addColorStop(0.0,"#E2A4A1"); gr.addColorStop(0.42,"#E8C6C2"); gr.addColorStop(0.72,a.fur); gr.addColorStop(1.0,a.furDark);
+    gr.addColorStop(0.0,"#E2A4A1"); gr.addColorStop(0.38,"#EDD3CF"); gr.addColorStop(0.68,a.fur); gr.addColorStop(1.0,a.furDark);
   }else if(a.key==="sheep"){
     gr.addColorStop(0.0,a.faceCol); gr.addColorStop(0.45,a.faceDark); gr.addColorStop(1.0,a.fur);
   }else{
@@ -791,6 +756,14 @@ function eyeCanvas(a){
 
 function earCanvas(a,frontU,inner){
   const W=512,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(a.seed+5);
+  if(a.earStyle==="flop"){
+    g.fillStyle=a.fur; g.fillRect(0,0,W,H);
+    const gr=g.createLinearGradient(0,0,0,H);
+    gr.addColorStop(0,rgba(a.furDark,0.22)); gr.addColorStop(0.6,rgba(a.fur,0)); gr.addColorStop(1,rgba(a.light,0.35));
+    g.fillStyle=gr; g.fillRect(0,0,W,H);
+    grain(g,W,H,r,a.light,a.furDark,4200);
+    return c;
+  }
   const backCol=a.key==="cow"?"#171514":(a.key==="sheep"?a.faceCol:((a.type==="big"||a.type==="lion")?"#150d08":(a.dog?a.fur:a.furDark)));
   const frontCol=a.key==="cow"?"#1F1C1A":(a.key==="sheep"?a.faceCol:a.fur);
   g.fillStyle=backCol; g.fillRect(0,0,W,H);
@@ -829,7 +802,6 @@ function noseCanvas(a){
   return c;
 }
 
-/* ---------- 合併幾何工具（相容有/無索引幾何） ---------- */
 function mergeColorGeos(geos){
   let vTot=0, iTot=0;
   for(const g of geos){
@@ -865,7 +837,6 @@ function mergeColorGeos(geos){
   return out;
 }
 
-/* ---------- 獅子專屬：多色混織、長短參差不齊的自然毛束卡片 ---------- */
 function maneLockCanvas(a){
   const W=512, H=512, c=mk(W,H), g=c.getContext("2d"), r=mul(311);
   g.clearRect(0,0,W,H);
@@ -960,7 +931,6 @@ function makeLionManeGeo(a,F){
   return mergeColorGeos(geos);
 }
 
-/* ---------- 綿羊專屬：蓬鬆捲曲羊毛簇 ---------- */
 function woolCanvas(a){
   const W=256,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(99);
   g.fillStyle=a.fur; g.fillRect(0,0,W,H);
@@ -990,36 +960,32 @@ function makeSheepWoolGeo(F){
     g.setAttribute("color",new THREE.BufferAttribute(cols,3));
     geos.push(g);
   };
-  // 1. 額頭蓬鬆羊毛瀏海
   for(let i=0;i<48;i++){
     const u=(i/47)*2-1, th=u*1.25;
-    const x=Math.sin(th)*0.38+(r()-0.5)*0.05;
+    const x=Math.sin(th)*0.37+(r()-0.5)*0.05;
     const y=0.29+Math.cos(th)*0.20-Math.exp(-x*x*12)*0.05+(r()-0.5)*0.04;
     const z=surfZ(F.sdf,x*0.85,Math.min(0.42,y))-0.03+(r()-0.5)*0.06;
     puff(x,y,z, 0.105+r()*0.045, 0.88+r()*0.09);
   }
-  // 2. 頭頂、後腦與兩側蓬鬆羊毛（避開臉部中央與耳根）
   for(let i=0;i<115;i++){
     const th=r()*6.283, ph=0.25+r()*2.10;
-    const x=Math.sin(ph)*Math.cos(th)*0.49;
-    const y=Math.cos(ph)*0.43+0.12;
-    const z=Math.sin(ph)*Math.sin(th)*0.54-0.34;
+    const x=Math.sin(ph)*Math.cos(th)*0.48;
+    const y=Math.cos(ph)*0.42+0.12;
+    const z=Math.sin(ph)*Math.sin(th)*0.52-0.34;
     if(z>-0.14 && Math.abs(x)<0.35 && y<0.25) continue;
-    if(Math.hypot(Math.abs(x)-0.40,y-0.11)<0.13 && Math.abs(z+0.20)<0.13) continue;
+    if(Math.hypot(Math.abs(x)-0.40,y-0.10)<0.13 && Math.abs(z+0.20)<0.13) continue;
     puff(x,y,z, 0.115+r()*0.055, 0.80+Math.max(0,y)*0.18+(r()-0.5)*0.08);
   }
-  // 3. 喉部圍巾感羊毛團
-  for(let i=0;i<32;i++){
-    const th=Math.PI+0.2+(i/31)*(Math.PI-0.4);
-    const x=Math.cos(th)*0.36+(r()-0.5)*0.04;
-    const y=-0.30+Math.sin(th)*0.14+(r()-0.5)*0.04;
-    const z=-0.30+(r()-0.5)*0.16;
-    puff(x,y,z, 0.11+r()*0.045, 0.76+(r()-0.5)*0.08);
+  for(let i=0;i<26;i++){
+    const th=Math.PI+0.25+(i/25)*(Math.PI-0.5);
+    const x=Math.cos(th)*0.33+(r()-0.5)*0.04;
+    const y=-0.26+Math.sin(th)*0.10+(r()-0.5)*0.03;
+    const z=-0.36+(r()-0.5)*0.14;
+    puff(x,y,z, 0.10+r()*0.04, 0.76+(r()-0.5)*0.08);
   }
   return mergeColorGeos(geos);
 }
 
-/* 512x512 高密度細毛雜訊貼圖 */
 function strandCanvas(){
   const W=512,c=mk(W,W),g=c.getContext("2d"),r=mul(777);
   g.fillStyle="#000"; g.fillRect(0,0,W,W);
@@ -1029,7 +995,6 @@ function strandCanvas(){
   return c;
 }
 
-/* ---------- Instanced 殼層毛髮材質（新增 uEye 收斂眼周毛長，徹底解決破洞刺邊） ---------- */
 const VS=`
 attribute float aLayer;
 uniform float uLen,uGrav,uRuff; uniform vec4 uShort,uEye;
@@ -1099,7 +1064,6 @@ function furGroup(geo,o){
   return im;
 }
 
-/* ---------- 幾何與貼圖快取 ---------- */
 const CACHE={};
 function assets(a){
   if(CACHE[a.key]) return CACHE[a.key];
@@ -1164,7 +1128,7 @@ function makeHead(key){
 
   inner.add(furGroup(A.head,{
     map:A.body, face:A.face, len:a.furLen, layers:18,
-    ruff:lion?1.0:(herb?0.25:(dog?0.85:1.65)), grav:0.005,
+    ruff:lion?1.0:(herb?0.18:(dog?0.55:1.65)), grav:0.005,
     short:new THREE.Vector4(0,-0.12,dog?0.48:0.36,0.23),
     eye:new THREE.Vector4(ex,ey,ez+er*0.45,er*1.32),
     tile:new THREE.Vector2(68,34)
@@ -1185,12 +1149,11 @@ function makeHead(key){
 
   if(a.horns){
     const hm=std(A,"horn",{map:A.hornT,roughness:0.44,metalness:0.04});
-    const hy=surfY(F.sdf,0.21,-0.16)-0.02;
-    add(new THREE.Mesh(A.hornL,hm),[-0.21,hy,-0.16]);
-    add(new THREE.Mesh(A.hornR,hm),[0.21,hy,-0.16]);
+    const hy=surfY(F.sdf,0.21,-0.14)-0.02;
+    add(new THREE.Mesh(A.hornL,hm),[-0.21,hy,-0.14]);
+    add(new THREE.Mesh(A.hornR,hm),[0.21,hy,-0.14]);
   }
 
-  // 眼睛 + 毛皮眼皮 + 緊貼眼眶緣
   const eyeM=std(A,"eye",{map:A.eyeT,roughness:0.30,emissive:0xffffff,emissiveMap:A.eyeT,emissiveIntensity:0.46});
   const cornea=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.03,metalness:0.05,clearcoat:1,clearcoatRoughness:0.04,transparent:true,opacity:0.14,depthWrite:false});
   const lidM=std(A,"lid",{map:A.lidT,roughness:0.88,side:THREE.DoubleSide}), dark=std(A,"dark",{color:"#100905",roughness:0.55});
@@ -1213,13 +1176,12 @@ function makeHead(key){
     mkLid().rotation.x=Math.PI+0.48;
   }
 
-  // 立體鼻鏡
   { if(!A.noseGeo) A.noseGeo=makeNoseGeo(a.type);
     const n=add(new THREE.Mesh(A.noseGeo,std(A,"nose",{map:A.noseT,bumpMap:A.noseT,bumpScale:0.007,roughness:cow||dog?0.24:0.52})),[0,F.noseY,F.noseZ+(lion||cow||dog?0.008:0.005)]);
     n.rotation.x=cow?-0.18:(dog?-0.25:-0.35);
     if(cow){
       for(const s of [-1,1]){
-        const ns=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dark),[s*0.090,F.noseY+0.008,F.noseZ+0.038]);
+        const ns=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dark),[s*0.090,F.noseY+0.008,F.noseZ+0.036]);
         ns.scale.set(0.028,0.020,0.018);
         ns.rotation.set(0.15,s*-0.25,s*0.32);
       }
@@ -1243,27 +1205,32 @@ function makeHead(key){
     }
   }
 
-  // 口腔與自然下顎（乳牛、綿羊、狗狗下顎往內收且扁平自然，不凸出成白藥丸）
+  // 口腔與自然下顎（乳牛/綿羊/狗狗口腔完全內收，閉嘴時不會透出黑框）
   const pz=F.padZ;
-  add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),std(A,"mouth",{color:"#361216"})),[0,-0.265,pz-0.20]).scale.set(0.140,0.085,0.12);
-  const jawZ=(cow||sheep||dog)?(pz-0.24):(pz-0.19);
-  const jawY=(cow||sheep||dog)?-0.245:-0.262;
+  const slimJaw=cow||sheep||dog;
+  const mouthY=cow?-0.205:(sheep?-0.195:(dog?-0.175:-0.265));
+  const mouthZ=slimJaw?(pz-0.23):(pz-0.20);
+  const mouth=add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),std(A,"mouth",{color:"#361216"})),[0,mouthY,mouthZ]);
+  if(slimJaw) mouth.scale.set(cow?0.110:0.095,0.042,0.105);
+  else mouth.scale.set(0.140,0.085,0.12);
+
+  const jawZ=cow?(pz-0.195):(sheep?(pz-0.20):(dog?(pz-0.185):(pz-0.19)));
+  const jawY=cow?-0.238:(sheep?-0.220:(dog?-0.205:-0.262));
   const jaw=add(new THREE.Group(),[0,jawY,jawZ]);
   { const g=new THREE.SphereGeometry(1,48,24);
-    g.scale(cow?0.165:(sheep?0.125:(dog?0.128:0.180)), (cow||sheep||dog)?0.056:0.080, (cow||sheep||dog)?0.168:0.200);
-    g.translate(0,(cow||sheep||dog)?-0.026:-0.040,0.015);
-    jaw.add(furGroup(g,{map:A.jawT,len:a.furLen*0.50,layers:8,tile:new THREE.Vector2(28,14)})); }
-  add(new THREE.Mesh(new THREE.SphereGeometry(1,20,12),std(A,"tongue",{color:"#d86d7a",roughness:0.50})),[0,-0.004,0.015],jaw).scale.set(0.078,0.022,0.078);
+    g.scale(cow?0.170:(sheep?0.120:(dog?0.122:0.180)), slimJaw?0.046:0.080, cow?0.185:(sheep?0.155:(dog?0.165:0.200)));
+    g.translate(0,slimJaw?-0.022:-0.040,0.012);
+    jaw.add(furGroup(g,{map:A.jawT,len:a.furLen*0.45,layers:8,tile:new THREE.Vector2(28,14)})); }
+  add(new THREE.Mesh(new THREE.SphereGeometry(1,20,12),std(A,"tongue",{color:"#d86d7a",roughness:0.50})),[0,-0.004,0.015],jaw).scale.set(slimJaw?0.068:0.078,0.020,slimJaw?0.068:0.078);
   const tooth=std(A,"tooth",{color:"#f5efe0",roughness:0.32});
   if(!cat&&!herb){
-    const cone=new THREE.ConeGeometry(dog?0.012:0.015,dog?0.050:0.068,10);
+    const cone=new THREE.ConeGeometry(dog?0.011:0.015,dog?0.044:0.068,10);
     for(const s of [-1,1]){
-      add(new THREE.Mesh(cone,tooth),[s*0.054,-0.258,jawZ+0.12]).rotation.x=Math.PI;
-      add(new THREE.Mesh(cone,tooth),[s*0.048,0.006,0.075],jaw).scale.setScalar(0.75);
+      add(new THREE.Mesh(cone,tooth),[s*0.052,dog?-0.205:-0.258,jawZ+0.11]).rotation.x=Math.PI;
+      add(new THREE.Mesh(cone,tooth),[s*0.046,0.004,0.070],jaw).scale.setScalar(0.75);
     }
   }
 
-  // 鬍鬚（貓科長鬍鬚；牛羊無；狗狗僅保留非常短細的吻部感應毛或略去）
   if(!herb&&!dog){
     const wm=new THREE.MeshBasicMaterial({color:0xf5f1e8,transparent:true,opacity:0.70});
     const bm=new THREE.MeshBasicMaterial({color:0xf5f1e8,transparent:true,opacity:0.28});
@@ -1294,23 +1261,22 @@ function makeHead(key){
     }
   }
 
-  // 耳朵（黃金獵犬採垂墜獵犬耳，其餘依動物類型塑形；全部支援 1~2 秒微擺動）
   const E=F.ear;
   const ears=[];
   if(a.earStyle==="flop"){
     if(!A.earT) A.earT=tex(earCanvas(a,0.25,rgba(a.furDark,0.55)),true);
     for(const s of [-1,1]){
       const geo=makeFlopEarGeo(s);
-      const e=add(new THREE.Group(),[s*0.36,0.22,-0.16]);
+      const e=add(new THREE.Group(),[s*0.43,0.24,-0.10]);
       e.add(furGroup(geo,{map:A.earT,len:0.018,layers:10,tile:new THREE.Vector2(20,14)}));
-      const rx=0.06, ry=s*0.16, rz=s*0.14;
+      const rx=-0.14, ry=-s*0.38, rz=s*0.22;
       e.rotation.set(rx,ry,rz);
       ears.push({g:e, s, rx, ry, rz, twitch:0.14, flop:true});
     }
   }else{
     if(!A.earGeo) A.earGeo=makeEarGeo(a.type);
     if(!A.earT){
-      const innerCol=(cat||herb)?"#E8B0AC":(dog?rgba(a.light,0.90):rgba(a.light,0.88));
+      const innerCol=(cat||herb)?"#E8B0AC":rgba(a.light,0.88);
       A.earT=tex(earCanvas(a,0.25,innerCol),true);
     }
     for(const s of [-1,1]){
@@ -1318,7 +1284,7 @@ function makeHead(key){
       e.add(furGroup(A.earGeo,{map:A.earT,len:herb?0.010:0.015,layers:10,tile:new THREE.Vector2(20,14)}));
       const rx=herb?0.14:(dog?-0.18:-0.12);
       const ry=herb?(-s*0.24):(s*(dog?0.26:0.22));
-      const rz=-s*(cow?1.48:(sheep?1.88:(dog?0.26:(cat?0.34:(lion?0.52:0.46)))));
+      const rz=-s*(cow?1.52:(sheep?1.88:(dog?0.26:(cat?0.34:(lion?0.52:0.46)))));
       e.rotation.set(rx,ry,rz);
       ears.push({g:e, s, rx, ry, rz, twitch:lion?0.13:(herb?0.18:0.16), flop:false});
     }
@@ -1334,7 +1300,7 @@ function makeHead(key){
   return {
     root,inner,lids,jaw,ears,
     earState:[{next:-1,start:-1,dur:0.32,amp:1},{next:-1,start:-1,dur:0.32,amp:1}],
-    openAngle:cat?-0.98:-0.86,closedAngle:0.606,
+    openAngle:cat?-0.98:(cow?-0.94:-0.86),closedAngle:0.606,
     baseScale:a.mane?1.10:(sheep?1.16:1.18),key
   };
 }
@@ -1356,7 +1322,7 @@ function setExpr(h,openA,openB,jaw,tSec){
       const idle=Math.sin(tSec*1.5+(ear.s>0?0.9:0))*0.022;
       const amt=flick*ear.twitch+idle;
       if(ear.flop){
-        ear.g.rotation.set(ear.rx+Math.abs(amt)*0.20, ear.ry, ear.rz+ear.s*Math.abs(amt)*0.85);
+        ear.g.rotation.set(ear.rx-Math.abs(amt)*0.22, ear.ry, ear.rz+ear.s*Math.abs(amt)*0.85);
       }else{
         ear.g.rotation.set(ear.rx+amt*0.35, ear.ry-ear.s*amt*0.45, ear.rz+ear.s*amt);
       }
@@ -1384,7 +1350,6 @@ return {ANIMALS,makeHead,setExpr,poseFromLandmarks};
 }
 /*=== HEADS-END ===*/
 
-/* ------------------------- 相機 / 追蹤 / 合成 ------------------------- */
 const KIT=createHeadKit(THREE);
 const CDNS=[
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18",
@@ -1400,7 +1365,6 @@ const vid=$("vid"), cv=$("cv"), ctx=cv.getContext("2d");
 const S={ preset:"leopard", facing:"user", size:1.41, up:0.13, turn:1, dots:false, off:false, running:false,
           vision:null, wasm:null, lm:null, lastT:-1, last:null };
 
-// --- WebGL（透視相機）---
 const gl=document.createElement("canvas");
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas:gl,alpha:true,antialias:true,preserveDrawingBuffer:true}); }catch(e){ renderer=null; }
@@ -1426,7 +1390,6 @@ function rebuild(){
   for(let i=0;i<2;i++){ const h=KIT.makeHead(S.preset); h.root.visible=false; scene.add(h.root); heads.push(h); }
 }
 
-// --- UI ---
 const picker=$("picker");
 for(const k of Object.keys(KIT.ANIMALS)){
   const A=KIT.ANIMALS[k], b=document.createElement("button");
@@ -1493,7 +1456,6 @@ async function start(buf){
   }
 }
 
-// --- 追蹤與平滑 ---
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 function openness(ear,t){
   t.max=t.max==null?ear:Math.max(ear,t.max*0.996);
@@ -1575,7 +1537,6 @@ function loop(now){
   hint(faces.length?"":"把臉對準鏡頭，光線亮一點更準");
 }
 
-// --- 拍照 / 錄影 ---
 let rec=null, chunks=[], holdTimer=null;
 function flash(){ const f=$("flash"); f.style.transition="none"; f.style.opacity=.9; requestAnimationFrame(()=>{ f.style.transition="opacity .35s"; f.style.opacity=0; }); }
 async function saveBlob(blob,name,type){
