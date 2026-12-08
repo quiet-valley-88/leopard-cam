@@ -100,6 +100,16 @@ const ANIMALS={
     mark:"#170E07",iris:["#F4D46B","#B87A20"],pupil:"round",nose:"#C98074",lid:"#D17825",furLen:0.024,seed:23},
   lion:{name:"獅子",emoji:"🦁",type:"lion",fur:"#C48940",furDark:"#784819",light:"#D8BB8C",pattern:"none",
     mane:["#1F0F06","#3E200C","#613414","#844C20","#A66A30","#140903"],iris:["#DF9E34","#74410D"],pupil:"round",nose:"#4E2B24",lid:"#A46E30",furLen:0.019,seed:5},
+  shiba:{name:"柴犬",emoji:"🐕",type:"dog",fur:"#D97F2E",furDark:"#A45116",light:"#FAF1E2",pattern:"shiba",
+    mark:"#8C4110",iris:["#663B1A","#2B1508"],pupil:"round",nose:"#171413",lid:"#C46E24",furLen:0.021,dog:true,earStyle:"erect",seed:101},
+  golden:{name:"黃金獵犬",emoji:"🦮",type:"dog",fur:"#DDA54C",furDark:"#B07424",light:"#F7E4BA",pattern:"golden",
+    mark:"#9C621B",iris:["#6E421D","#2C1709"],pupil:"round",nose:"#1D1816",lid:"#C9913B",furLen:0.028,dog:true,earStyle:"flop",seed:113},
+  husky:{name:"哈士奇",emoji:"🐶",type:"dog",fur:"#32353D",furDark:"#1B1D22",light:"#F5F6F8",pattern:"husky",
+    mark:"#181A1F",iris:["#9CE2FA","#2D7FB3"],pupil:"round",nose:"#181515",lid:"#292C33",furLen:0.025,dog:true,earStyle:"erect",seed:127},
+  cow:{name:"乳牛",emoji:"🐄",type:"cow",fur:"#F5F2EC",furDark:"#C6BEB1",light:"#FFFFFF",pattern:"cow",
+    mark:"#191716",iris:["#5B3920","#221208"],pupil:"oval",nose:"#E3A3A0",lid:"#E5DFD5",furLen:0.013,herb:true,horns:true,seed:67},
+  sheep:{name:"綿羊",emoji:"🐑",type:"sheep",fur:"#F4EFE4",furDark:"#CFC5B4",light:"#FAF7F0",pattern:"wool",
+    faceCol:"#E2CEB4",faceDark:"#B89F81",iris:["#D6A74A","#754D14"],pupil:"horiz",nose:"#C98E88",lid:"#D5BFA2",furLen:0.020,herb:true,wool:true,seed:83},
   whitecat:{name:"白貓",emoji:"🐱",type:"cat",fur:"#F0EDE7",furDark:"#C7C0B5",light:"#FCFBFA",pattern:"cap",
     mark:"#9A9287",iris:["#E3B04C","#845419"],pupil:"slit",nose:"#EA9FA4",lid:"#E3DDD4",furLen:0.032,collar:true,seed:3},
   orangecat:{name:"橘貓",emoji:"🧡",type:"cat",fur:"#E59949",furDark:"#B86923",light:"#F9ECDC",pattern:"tabby",
@@ -109,11 +119,7 @@ const ANIMALS={
   panther:{name:"黑豹",emoji:"🖤",type:"big",fur:"#241F1C",furDark:"#120F0D",light:"#332C27",pattern:"rosette",
     mark:"#0B0908",markIn:"#1B1613",iris:["#F2CE6C","#C48318"],pupil:"round",nose:"#1B1613",lid:"#201B18",furLen:0.020,seed:41},
   snow:{name:"雪豹",emoji:"❄️",type:"big",fur:"#DDDDDB",furDark:"#A2A4A7",light:"#F7F7F5",pattern:"rosette",
-    mark:"#2F3238",markIn:"#B5B7BB",iris:["#CEE2D8","#7FA296"],pupil:"round",nose:"#9C8682",lid:"#CFD0CE",furLen:0.036,seed:53},
-  cow:{name:"乳牛",emoji:"🐄",type:"cow",fur:"#F5F2EB",furDark:"#C7BFB2",light:"#FFFFFF",pattern:"cow",
-    mark:"#191716",iris:["#4E2F18","#1E1007"],pupil:"oval",nose:"#DF9F9C",lid:"#E7E2D8",furLen:0.015,herb:true,horns:true,seed:67},
-  sheep:{name:"綿羊",emoji:"🐑",type:"sheep",fur:"#F4EFE4",furDark:"#CFC5B4",light:"#FAF7F0",pattern:"wool",
-    faceCol:"#E2CEB4",faceDark:"#B89F81",iris:["#D6A74A","#754D14"],pupil:"horiz",nose:"#C98E88",lid:"#D5BFA2",furLen:0.028,herb:true,wool:true,seed:83}
+    mark:"#2F3238",markIn:"#B5B7BB",iris:["#CEE2D8","#7FA296"],pupil:"round",nose:"#9C8682",lid:"#CFD0CE",furLen:0.036,seed:53}
 };
 for(const k in ANIMALS) ANIMALS[k].key=k;
 
@@ -166,27 +172,38 @@ const SHAPE={
       [[0,-0.115,0.26],[0.19,0.145,0.20],0.08],
       [[0.086,-0.165,0.35],[0.12,0.088,0.105],0.035,1]
     ], eye:[0.215,0.048], er:0.138, nose:-0.085, earX:0.33, earZ:-0.25 },
+  dog:{ parts:[
+      [[0,0.18,-0.34],[0.49,0.44,0.61],0.12],          // 犬類頭顱
+      [[0,-0.05,-0.54],[0.47,0.44,0.51],0.14],         // 後腦包覆
+      [[0,-0.36,-0.41],[0.35,0.24,0.38],0.14],         // 收斂喉部不臃腫
+      [[0.26,-0.10,-0.06],[0.26,0.23,0.33],0.12,1],    // 臉頰
+      [[0,0.19,0.08],[0.23,0.10,0.17],0.08],           // 額頭
+      [[0.165,0.16,0.11],[0.135,0.068,0.15],0.06,1],   // 眉骨
+      [[0,0.005,0.31],[0.118,0.130,0.26],0.065],       // 明顯伸長的狗鼻樑
+      [[0,-0.110,0.41],[0.160,0.120,0.25],0.07],       // 狗口吻
+      [[0.074,-0.145,0.50],[0.095,0.072,0.10],0.035,1] // 嘴墊
+    ], eye:[0.185,0.068], er:0.096, nose:-0.055, earX:0.30, earZ:-0.20 },
   cow:{ parts:[
-      [[0,0.17,-0.35],[0.53,0.48,0.65],0.12],          // 牛頭顱
-      [[0,-0.06,-0.56],[0.49,0.46,0.54],0.14],         // 後腦包覆
-      [[0,-0.44,-0.34],[0.44,0.33,0.46],0.15],         // 延伸喉部遮住人下巴
-      [[0,0.20,0.06],[0.30,0.115,0.20],0.08],          // 寬額頭
-      [[0.21,0.16,0.10],[0.16,0.08,0.18],0.06,1],      // 眼眉骨
-      [[0.29,-0.10,-0.06],[0.29,0.26,0.36],0.12,1],    // 臉頰
-      [[0,-0.02,0.27],[0.185,0.21,0.28],0.08],         // 寬長牛鼻樑
-      [[0,-0.155,0.39],[0.245,0.155,0.26],0.08],       // 寬厚方圓牛吻部
-      [[0.115,-0.165,0.46],[0.145,0.11,0.15],0.04,1]   // 飽滿吻側
-    ], eye:[0.242,0.075], er:0.106, nose:-0.135, earX:0.43, earY:0.22, earZ:-0.22 },
+      [[0,0.18,-0.35],[0.47,0.44,0.62],0.12],          // 較修長的牛頭顱
+      [[0,-0.04,-0.56],[0.46,0.43,0.52],0.14],         // 後腦
+      [[0,-0.37,-0.42],[0.34,0.24,0.36],0.14],         // 適度收斂的牛頸（不再像大氣球）
+      [[0,0.22,0.06],[0.26,0.105,0.18],0.08],          // 額頂
+      [[0.20,0.15,0.09],[0.14,0.068,0.16],0.06,1],     // 眉骨
+      [[0.25,-0.10,-0.06],[0.24,0.23,0.33],0.12,1],    // 較瘦削的牛臉頰
+      [[0,-0.025,0.28],[0.155,0.190,0.27],0.08],       // 修長牛鼻樑
+      [[0,-0.150,0.40],[0.225,0.135,0.25],0.08],       // 寬厚方正牛吻
+      [[0.105,-0.158,0.46],[0.130,0.095,0.135],0.04,1]
+    ], eye:[0.220,0.072], er:0.096, nose:-0.128, earX:0.42, earY:0.12, earZ:-0.21 },
   sheep:{ parts:[
-      [[0,0.16,-0.34],[0.54,0.49,0.64],0.12],          // 綿羊頭骨
-      [[0,-0.06,-0.56],[0.50,0.47,0.54],0.14],
-      [[0,-0.43,-0.33],[0.44,0.33,0.46],0.15],
-      [[0.26,-0.10,-0.06],[0.27,0.24,0.34],0.12,1],    // 柔和臉頰
-      [[0,0.16,0.08],[0.24,0.10,0.18],0.08],
-      [[0.19,0.145,0.10],[0.14,0.07,0.16],0.06,1],
-      [[0,0.01,0.25],[0.135,0.19,0.25],0.07],          // 略拱起的羊鼻樑
-      [[0,-0.135,0.36],[0.165,0.135,0.24],0.07]        // 較纖細柔和的羊口吻
-    ], eye:[0.222,0.065], er:0.104, nose:-0.115, earX:0.43, earY:0.17, earZ:-0.22 }
+      [[0,0.17,-0.34],[0.50,0.46,0.62],0.12],          // 綿羊頭骨
+      [[0,-0.05,-0.56],[0.48,0.45,0.52],0.14],
+      [[0,-0.37,-0.40],[0.35,0.25,0.37],0.14],
+      [[0.25,-0.10,-0.06],[0.25,0.23,0.33],0.12,1],
+      [[0,0.17,0.08],[0.23,0.095,0.17],0.08],
+      [[0.185,0.145,0.10],[0.13,0.065,0.15],0.06,1],
+      [[0,0.01,0.25],[0.128,0.18,0.24],0.07],
+      [[0,-0.135,0.36],[0.155,0.125,0.23],0.07]
+    ], eye:[0.215,0.066], er:0.098, nose:-0.112, earX:0.40, earY:0.11, earZ:-0.20 }
 };
 
 function baseSDF(S){
@@ -220,19 +237,24 @@ function sdfMesh(sdf,c,ws,hs,rMax){
   g.computeBoundingSphere(); return g;
 }
 
-/* 立體凹面耳廓（依動物類型區分貓耳、大貓耳與乳牛／綿羊葉片長耳） */
+/* 立體凹面耳廓（貓科、犬科直立耳、牛羊葉片耳） */
 function makeEarGeo(type){
-  const cat=type==="cat", herb=type==="cow"||type==="sheep";
+  const cat=type==="cat", dog=type==="dog", herb=type==="cow"||type==="sheep";
   const g=new THREE.SphereGeometry(1,36,22), P=g.attributes.position;
   for(let i=0;i<P.count;i++){
     const x=P.getX(i), y=P.getY(i), z=P.getZ(i);
     const h=(y+1)*0.5;
     let wScale, ny, thick, curl;
     if(herb){
-      wScale=(Math.sin(Math.pow(h,0.72)*Math.PI)*0.145 + 0.032*(1-h))*(type==="sheep"?0.92:1.05);
-      ny=h*(type==="sheep"?0.46:0.42)-0.10;
-      thick=0.044*(1-h*0.56);
-      curl=h*h*(type==="sheep"?0.055:0.025);
+      wScale=(Math.sin(Math.pow(h,0.72)*Math.PI)*0.135 + 0.035*(1-h))*(type==="sheep"?0.92:1.02);
+      ny=h*(type==="sheep"?0.46:0.40)-0.10;
+      thick=0.040*(1-h*0.56);
+      curl=h*h*(type==="sheep"?0.055:0.030);
+    }else if(dog){
+      wScale=(1-Math.pow(h,1.25)*0.84)*0.175;
+      ny=h*0.44-0.10;
+      thick=0.050*(1-h*0.50);
+      curl=h*h*0.035;
     }else if(cat){
       wScale=(1-Math.pow(h,1.35)*0.86)*0.195;
       ny=h*0.42-0.10;
@@ -252,19 +274,42 @@ function makeEarGeo(type){
   g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 
-/* 立體皮革鼻鏡（依動物類型調整形狀：乳牛為寬大粉紅鼻吻鏡，綿羊為柔和鼻頭） */
+/* 黃金獵犬專屬：柔軟垂墜的獵犬耳（由耳根向下自然垂掛） */
+function makeFlopEarGeo(s){
+  const g=new THREE.SphereGeometry(1,32,22), P=g.attributes.position;
+  for(let i=0;i<P.count;i++){
+    const x=P.getX(i), y=P.getY(i), z=P.getZ(i);
+    const t=(1-y)*0.5; // 0 在頂部耳根，1 在底部耳尖
+    const w=0.085 + Math.sin(Math.pow(t,0.75)*Math.PI)*0.075;
+    const ny=0.03 - t*0.46;
+    const flare=s*Math.pow(t,1.2)*0.058;
+    const nx=x*w*0.52 + flare;
+    const nz=z*0.042*(1-t*0.4) + Math.sin(t*Math.PI)*0.028 + t*0.04;
+    P.setXYZ(i,nx,ny,nz);
+  }
+  g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+}
+
+/* 立體皮革鼻鏡（依動物類型調整） */
 function makeNoseGeo(type){
-  const cat=type==="cat", lion=type==="lion", cow=type==="cow", sheep=type==="sheep";
+  const cat=type==="cat", lion=type==="lion", dog=type==="dog", cow=type==="cow", sheep=type==="sheep";
   const g=new THREE.SphereGeometry(1,34,24), P=g.attributes.position;
-  const w=cat?0.066:(lion?0.120:(cow?0.188:(sheep?0.074:0.104)));
-  const h=cat?0.043:(lion?0.064:(cow?0.098:(sheep?0.048:0.066)));
+  const w=cat?0.066:(lion?0.120:(dog?0.095:(cow?0.180:(sheep?0.072:0.104))));
+  const h=cat?0.043:(lion?0.064:(dog?0.064:(cow?0.090:(sheep?0.046:0.066))));
   for(let i=0;i<P.count;i++){
     let x=P.getX(i), y=P.getY(i), z=P.getZ(i);
     if(cow){
-      const nx=x*w*(0.92+0.12*Math.cos(y*1.4));
-      const ny=y*h*(1-0.12*x*x);
-      const groove=y<0.1 ? Math.exp(-x*x*18)*(0.1-y)*0.014 : 0;
-      const nz=z*0.056*(0.75+0.25*Math.cos(x*1.2)) - groove;
+      const nx=x*w*(0.90+0.12*Math.cos(y*1.4));
+      const ny=y*h*(1-0.10*x*x);
+      const groove=y<0.1 ? Math.exp(-x*x*18)*(0.1-y)*0.012 : 0;
+      const nz=z*0.052*(0.78+0.22*Math.cos(x*1.2)) - groove;
+      P.setXYZ(i,nx,ny,nz);
+    }else if(dog){
+      const topT=0.62+0.38*Math.max(-0.4,y);
+      const nx=x*w*(0.72+0.34*Math.max(-0.1,y+0.3));
+      const ny=y*h*(1-0.14*x*x);
+      const groove=y<0.2 ? Math.exp(-x*x*16)*(0.2-y)*0.018 : 0;
+      const nz=z*0.050*topT - groove;
       P.setXYZ(i,nx,ny,nz);
     }else if(sheep){
       const topT=0.58+0.42*Math.max(-0.4,y);
@@ -286,18 +331,18 @@ function makeNoseGeo(type){
   g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 
-/* 乳牛立體彎角幾何 */
+/* 乳牛立體彎角（較粗實且向兩側外展微揚） */
 function makeHornGeo(s){
   const curve=new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(0,-0.06,0),
-    new THREE.Vector3(s*0.14,0.06,0.04),
-    new THREE.Vector3(s*0.18,0.22,0.13)
+    new THREE.Vector3(0,-0.04,0),
+    new THREE.Vector3(s*0.12,0.03,0.02),
+    new THREE.Vector3(s*0.18,0.14,0.09)
   );
   const segs=18, radSegs=14;
   const pts=curve.getPoints(segs), frames=curve.computeFrenetFrames(segs,false);
   const pos=[], norm=[], uv=[], idx=[];
   for(let i=0;i<=segs;i++){
-    const t=i/segs, rad=0.056*Math.pow(1-t*0.92,0.82);
+    const t=i/segs, rad=0.054*Math.pow(1-t*0.90,0.80);
     const P=pts[i], N=frames.normals[i], B=frames.binormals[i];
     for(let j=0;j<=radSegs;j++){
       const th=j/radSegs*Math.PI*2, cs=Math.cos(th), sn=Math.sin(th);
@@ -322,10 +367,10 @@ function makeHornGeo(s){
 function hornCanvas(){
   const W=128,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(61);
   const gr=g.createLinearGradient(0,H,0,0);
-  gr.addColorStop(0.0,"#CFC2A7");
-  gr.addColorStop(0.45,"#B7A384");
-  gr.addColorStop(0.75,"#5A4939");
-  gr.addColorStop(1.0,"#1F1915");
+  gr.addColorStop(0.0,"#DDD2BA");
+  gr.addColorStop(0.50,"#C4B294");
+  gr.addColorStop(0.80,"#6A5643");
+  gr.addColorStop(1.0,"#241D18");
   g.fillStyle=gr; g.fillRect(0,0,W,H);
   for(let y=12;y<H-10;y+=9){
     g.strokeStyle=rgba("#1c150f",0.16); g.lineWidth=1.5+r()*1.5;
@@ -381,17 +426,17 @@ function cowPatch(g,u,v,rad,r,col){
   wraps(g,()=>{
     g.save(); g.translate(u*TW,v*TH); g.scale(sx,1); g.rotate(r()*6.283);
     g.fillStyle=col;
-    const pts=10, ang0=r()*6.283;
+    const pts=12, ang0=r()*6.283;
     g.beginPath();
     for(let k=0;k<pts;k++){
-      const th=ang0+k/pts*6.283, rr=rad*(0.65+r()*0.55);
+      const th=ang0+k/pts*6.283, rr=rad*(0.62+r()*0.58);
       const px=Math.cos(th)*rr, py=Math.sin(th)*rr*0.78;
       if(k===0) g.moveTo(px,py); else g.lineTo(px,py);
     }
     g.closePath(); g.fill();
     for(let k=0;k<3;k++){
-      const th=r()*6.283, d=rad*(0.55+r()*0.45);
-      g.beginPath(); g.ellipse(Math.cos(th)*d,Math.sin(th)*d*0.78,rad*0.42,rad*0.30,r()*3,0,6.283); g.fill();
+      const th=r()*6.283, d=rad*(0.52+r()*0.40);
+      g.beginPath(); g.ellipse(Math.cos(th)*d,Math.sin(th)*d*0.78,rad*0.38,rad*0.26,r()*3,0,6.283); g.fill();
     }
     g.restore();
   });
@@ -402,7 +447,7 @@ function bodyCanvas(a){
   for(let i=0;i<320;i++){ const x=r()*TW,y=r()*TH,s=24+r()*80; const gr=g.createRadialGradient(x,y,0,x,y,s);
     const col=r()<0.5?a.furDark:a.light; gr.addColorStop(0,rgba(col,0.11)); gr.addColorStop(1,rgba(col,0)); g.fillStyle=gr; g.fillRect(x-s,y-s,s*2,s*2); }
   let gr=g.createLinearGradient(0,0,0,TH*0.44);
-  gr.addColorStop(0,rgba(a.key==="lion"?"#43230D":a.furDark,a.key==="lion"?0.92:(a.key==="cow"?0.25:0.58)));
+  gr.addColorStop(0,rgba(a.key==="lion"?"#43230D":a.furDark,a.key==="lion"?0.92:(a.key==="cow"?0.18:0.58)));
   gr.addColorStop(1,rgba(a.furDark,0));
   g.fillStyle=gr; g.fillRect(0,0,TW,TH*0.44);
   gr=g.createLinearGradient(0,TH*0.58,0,TH);
@@ -423,9 +468,9 @@ function bodyCanvas(a){
       wraps(g,()=>{ g.save(); g.translate(u*TW,v*TH); g.scale(rx*TW,ry*TH); const q=g.createRadialGradient(0,0,0,0,0,1);
         q.addColorStop(0,rgba(a.mark,al)); q.addColorStop(1,rgba(a.mark,0)); g.fillStyle=q; g.beginPath(); g.arc(0,0,1,0,6.283); g.fill(); g.restore(); }); }
   }else if(a.pattern==="cow"){
-    for(let i=0;i<22;i++){
-      const u=r(), v=0.14+r()*0.68;
-      cowPatch(g,u,v,48+r()*64,r,a.mark);
+    for(let i=0;i<18;i++){
+      const u=r(), v=0.14+r()*0.64;
+      cowPatch(g,u,v,44+r()*58,r,a.mark);
     }
   }else if(a.pattern==="wool"){
     for(let i=0;i<2200;i++){
@@ -436,6 +481,13 @@ function bodyCanvas(a){
         g.beginPath(); g.ellipse(x,y,rad*sx,rad*0.78,r()*3,r()*2,r()*2+3.6); g.stroke();
       });
     }
+  }else if(a.pattern==="shiba"||a.pattern==="husky"){
+    // 後腦與背部深色，下半部、臉側與喉部漸層米白
+    gr=g.createLinearGradient(0,TH*0.50,0,TH);
+    gr.addColorStop(0,rgba(a.light,0));
+    gr.addColorStop(0.55,rgba(a.light,0.92));
+    gr.addColorStop(1,a.light);
+    g.fillStyle=gr; g.fillRect(0,TH*0.50,TW,TH*0.50);
   }
   grain(g,TW,TH,r,a.light,a.furDark,30000,v=>1/sinV(v));
   return c;
@@ -457,27 +509,25 @@ function faceCanvas(a,F){
   const ex=F.eye[0], ey=F.eye[1], er=F.er;
 
   if(a.key==="sheep"){
-    // 綿羊：臉中央短毛暖米色，額頂與外緣透明露出身體羊毛
-    blob(0,-0.04,0.42,0.44,a.faceCol,1.0);
-    blob(0,-0.22,0.26,0.24,a.faceCol,1.0);
-    blob(0,0.20,0.34,0.18,a.faceCol,0.92);
+    blob(0,-0.04,0.40,0.42,a.faceCol,1.0);
+    blob(0,-0.21,0.24,0.22,a.faceCol,1.0);
+    blob(0,0.18,0.32,0.16,a.faceCol,0.92);
     for(const s of [-1,1]){
-      blob(s*0.10,-0.02,0.055,0.15,a.faceDark,0.36);
-      blob(s*(ex-0.01),ey+0.02,er*1.32,er*0.92,a.faceDark,0.40,s*-0.12);
-      blob(s*0.26,-0.16,0.12,0.16,a.faceDark,0.28);
+      blob(s*0.095,-0.02,0.052,0.14,a.faceDark,0.35);
+      blob(s*(ex-0.01),ey+0.02,er*1.30,er*0.90,a.faceDark,0.38,s*-0.12);
+      blob(s*0.24,-0.16,0.11,0.15,a.faceDark,0.26);
     }
-    blob(0,-0.22,0.17,0.10,"#E6BDB4",0.62);
-    blob(0,-0.32,0.12,0.06,a.faceCol,0.90);
-    // 眼影與細緻 Y 字型羊嘴唇
+    blob(0,-0.21,0.15,0.09,"#E6BDB4",0.58);
+    blob(0,-0.30,0.11,0.055,a.faceCol,0.90);
     for(const s of [-1,1]){
-      blob(s*ex,ey,er*1.16,er*0.80,"#261810",0.48,s*-0.10);
+      blob(s*ex,ey,er*1.12,er*0.78,"#261810",0.45,s*-0.10);
       taper([[s*(ex-er*0.78),ey+er*0.16],[s*ex,ey+er*0.44],[s*(ex+er*0.84),ey+er*0.18]],0.012,"#21140c",0.78);
     }
-    line([[0,F.noseY-0.03],[0,-0.245]],0.009,"#3a231c",0.86);
-    for(const s of [-1,1]) line([[0,-0.245],[s*0.042,-0.268],[s*0.095,-0.258],[s*0.135,-0.236]],0.011,"#3a231c",0.86);
+    line([[0,F.noseY-0.028],[0,-0.238]],0.009,"#3a231c",0.86);
+    for(const s of [-1,1]) line([[0,-0.238],[s*0.040,-0.260],[s*0.090,-0.250],[s*0.128,-0.230]],0.011,"#3a231c",0.86);
     for(let i=0;i<9000;i++){
-      const px=(r()-0.5)*0.82, py=-0.42+r()*0.68;
-      if(Math.hypot(px/0.40,(py+0.06)/0.40)>0.95) continue;
+      const px=(r()-0.5)*0.78, py=-0.40+r()*0.66;
+      if(Math.hypot(px/0.38,(py+0.05)/0.38)>0.95) continue;
       const len=0.008+r()*0.014, ang=Math.atan2(py+0.12,px);
       g.strokeStyle=r()<0.5?rgba("#ffffff",0.10):rgba(a.faceDark,0.14); g.lineWidth=0.9;
       g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+Math.cos(ang)*len),Y(py+Math.sin(ang)*len)); g.stroke();
@@ -490,34 +540,93 @@ function faceCanvas(a,F){
   g.fillStyle=q; g.beginPath(); g.arc(0,0,1,0,6.283); g.fill(); g.restore();
 
   if(a.key==="cow"){
-    // 乳牛：經典左眼大黑斑與右耳側黑斑＋柔和寬粉紅牛吻
-    const organic=(cx,cy,rx,ry,col,al)=>{
-      for(let k=0;k<9;k++){
-        const ox=(r()-0.5)*rx*0.8, oy=(r()-0.5)*ry*0.8;
-        blob(cx+ox,cy+oy,rx*(0.45+r()*0.45),ry*(0.45+r()*0.45),col,al,r()*3);
+    // 邊緣俐落的乳牛黑白斑塊（不對稱覆蓋左眼與右耳額側，中央留白鼻樑）
+    const sharpPatch=(pts,col)=>{
+      g.fillStyle=col;
+      g.beginPath();
+      pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));
+      g.closePath(); g.fill();
+      for(let i=0;i<pts.length;i++){
+        const p0=pts[i], p1=pts[(i+1)%pts.length];
+        for(let k=0;k<22;k++){
+          const t=r(), px=p0[0]+(p1[0]-p0[0])*t+(r()-0.5)*0.025, py=p0[1]+(p1[1]-p0[1])*t+(r()-0.5)*0.025;
+          g.strokeStyle=col; g.lineWidth=1.5+r()*1.8;
+          g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+(r()-0.5)*0.032),Y(py+(r()-0.5)*0.032)); g.stroke();
+        }
       }
-      blob(cx,cy,rx*0.85,ry*0.85,col,al);
     };
-    organic(-0.27,0.14,0.26,0.28,a.mark,0.96);
-    organic(-0.36,-0.08,0.18,0.18,a.mark,0.95);
-    organic(0.38,0.26,0.20,0.22,a.mark,0.95);
-    organic(0.45,-0.02,0.15,0.16,a.mark,0.92);
-    // 柔和鼻樑立體感
-    for(const s of [-1,1]) blob(s*0.13,-0.01,0.06,0.18,a.furDark,0.26);
-    // 粉紅肉色寬牛吻區
-    blob(0,-0.22,0.29,0.16,"#E6AEAB",0.94);
-    blob(0,-0.32,0.21,0.10,"#DF9E9B",0.92);
-    for(const s of [-1,1]) blob(s*0.15,-0.20,0.15,0.11,"#E8B5B2",0.88);
-    // 乳牛柔和眼眶（不畫貓科銳利黑框與淚線）
+    sharpPatch([[-0.56,0.42],[-0.16,0.44],[-0.08,0.24],[-0.09,0.02],[-0.16,-0.12],[-0.38,-0.15],[-0.56,-0.02]],a.mark);
+    sharpPatch([[0.18,0.44],[0.56,0.42],[0.56,0.08],[0.42,-0.02],[0.32,0.12],[0.24,0.28]],a.mark);
+    // 鼻樑兩側淡陰影
+    for(const s of [-1,1]) blob(s*0.11,0.0,0.055,0.16,a.furDark,0.22);
+    // 柔和寬粉紅牛吻區（平順銜接，不再是兩層凸出肉塊）
+    blob(0,-0.21,0.25,0.13,"#E9B6B3",0.92);
+    blob(0,-0.29,0.18,0.08,"#E2A4A1",0.88);
+    // 柔和溫馴眼眶
     for(const s of [-1,1]){
-      blob(s*ex,ey,er*1.25,er*0.90,"#241a14",0.48,s*-0.08);
-      taper([[s*(ex-er*0.82),ey+er*0.14],[s*ex,ey+er*0.44],[s*(ex+er*0.86),ey+er*0.16]],0.013,"#17100b",0.80);
+      blob(s*ex,ey,er*1.12,er*0.80,"#1c130d",0.42,s*-0.08);
+      taper([[s*(ex-er*0.80),ey+er*0.14],[s*ex,ey+er*0.42],[s*(ex+er*0.84),ey+er*0.16]],0.012,"#17100b",0.76);
     }
-    line([[-0.18,-0.285],[-0.08,-0.298],[0,-0.295],[0.08,-0.298],[0.18,-0.285]],0.012,"#8f5452",0.82);
+    line([[-0.15,-0.270],[-0.07,-0.282],[0,-0.280],[0.07,-0.282],[0.15,-0.270]],0.011,"#8f5452",0.78);
     for(let i=0;i<14000;i++){
       const px=(r()-0.5)*FR.w, py=(r()-0.5)*FR.h+0.06;
       const len=0.008+r()*0.014, ang=Math.atan2(py+0.12,px);
-      g.strokeStyle=r()<0.5?rgba("#ffffff",0.10):rgba(a.furDark,0.12); g.lineWidth=0.9;
+      g.strokeStyle=r()<0.5?rgba("#ffffff",0.12):rgba(a.furDark,0.12); g.lineWidth=0.9;
+      g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+Math.cos(ang)*len),Y(py+Math.sin(ang)*len)); g.stroke();
+    }
+    return c;
+  }
+
+  if(a.dog){
+    if(a.key==="shiba"){
+      // 柴犬經典裏白（Urajiro）：奶油白兩頰與口吻 + 可愛豆豆眉 + 微紅鼻樑
+      blob(0,-0.17,0.24,0.16,a.light,0.98);
+      for(const s of [-1,1]){
+        blob(s*0.24,-0.17,0.20,0.16,a.light,0.96,s*-0.22);
+        blob(s*0.12,0.03,0.095,0.11,a.light,0.72,s*0.35);
+        // 柴犬招牌圓潤豆豆眉
+        blob(s*(ex-0.025),ey+er*1.28,0.056,0.038,a.light,0.95,s*-0.20);
+        // 柔和橘棕眼下陰影
+        blob(s*0.095,-0.02,0.045,0.13,a.furDark,0.24);
+      }
+      blob(0,0.34,0.34,0.22,a.fur,0.75);
+    }else if(a.key==="golden"){
+      // 黃金獵犬：柔和奶油淺金口吻與眼眉暈染
+      blob(0,-0.18,0.23,0.16,a.light,0.82);
+      for(const s of [-1,1]){
+        blob(s*0.20,-0.17,0.17,0.14,a.light,0.68);
+        blob(s*ex,ey+er*1.16,0.085,0.045,a.light,0.62,s*-0.18);
+        blob(s*0.095,-0.01,0.050,0.14,a.furDark,0.28);
+      }
+      blob(0,0.36,0.36,0.24,a.furDark,0.26);
+    }else if(a.key==="husky"){
+      // 哈士奇：深炭黑頭罩 + 中央純白額火紋（三叉火焰）+ 純白雙頰與口吻
+      blob(0,0.32,0.46,0.30,a.fur,0.98);
+      for(const s of [-1,1]){
+        blob(s*ex,ey+0.02,er*1.45,er*1.20,a.fur,0.95,s*-0.18);
+        blob(s*0.36,0.14,0.18,0.24,a.fur,0.92);
+      }
+      // 額頭純白火焰 Blaze + 白眉點
+      blob(0,0.10,0.085,0.22,a.light,0.96);
+      blob(0,0.30,0.055,0.15,a.light,0.92);
+      for(const s of [-1,1]){
+        blob(s*0.085,0.24,0.042,0.095,a.light,0.88,s*0.35);
+        blob(s*(ex-0.015),ey+er*1.28,0.062,0.036,a.light,0.90,s*-0.18);
+        blob(s*0.24,-0.16,0.22,0.18,a.light,0.98);
+      }
+      blob(0,-0.16,0.24,0.18,a.light,0.98);
+    }
+    // 狗狗親切眼眶與微笑嘴線
+    for(const s of [-1,1]){
+      blob(s*ex,ey,er*1.18,er*0.84,"#150e08",0.58,s*-0.12);
+      taper([[s*(ex-er*0.78),ey+er*0.16],[s*ex,ey+er*0.44],[s*(ex+er*0.84),ey+er*0.18]],0.013,"#120a05",0.82);
+    }
+    line([[0,F.noseY-0.032],[0,-0.215]],0.011,"#16100d",0.90);
+    for(const s of [-1,1]) line([[0,-0.215],[s*0.045,-0.236],[s*0.098,-0.226],[s*0.148,-0.196]],0.012,"#16100d",0.90);
+    for(let i=0;i<14000;i++){
+      const px=(r()-0.5)*FR.w, py=(r()-0.5)*FR.h+0.08;
+      const len=0.010+r()*0.016, ang=Math.atan2(py+0.12,px);
+      g.strokeStyle=r()<0.5?rgba(a.light,0.11):rgba(a.furDark,0.13); g.lineWidth=0.95;
       g.beginPath(); g.moveTo(X(px),Y(py)); g.lineTo(X(px+Math.cos(ang)*len),Y(py+Math.sin(ang)*len)); g.stroke();
     }
     return c;
@@ -619,22 +728,13 @@ function jawCanvas(a){
   const W=256,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(a.seed+43);
   const gr=g.createLinearGradient(0,0,0,H);
   if(a.key==="lion"){
-    gr.addColorStop(0.0,"#B89566");
-    gr.addColorStop(0.22,a.fur);
-    gr.addColorStop(0.55,a.furDark);
-    gr.addColorStop(1.0,"#2B1407");
+    gr.addColorStop(0.0,"#B89566"); gr.addColorStop(0.22,a.fur); gr.addColorStop(0.55,a.furDark); gr.addColorStop(1.0,"#2B1407");
   }else if(a.key==="cow"){
-    gr.addColorStop(0.0,"#E2A4A1");
-    gr.addColorStop(0.30,a.fur);
-    gr.addColorStop(1.0,a.furDark);
+    gr.addColorStop(0.0,"#E2A4A1"); gr.addColorStop(0.42,"#E8C6C2"); gr.addColorStop(0.72,a.fur); gr.addColorStop(1.0,a.furDark);
   }else if(a.key==="sheep"){
-    gr.addColorStop(0.0,a.faceCol);
-    gr.addColorStop(0.45,a.faceDark);
-    gr.addColorStop(1.0,a.fur);
+    gr.addColorStop(0.0,a.faceCol); gr.addColorStop(0.45,a.faceDark); gr.addColorStop(1.0,a.fur);
   }else{
-    gr.addColorStop(0.0,a.light);
-    gr.addColorStop(0.65,a.light);
-    gr.addColorStop(1.0,a.fur);
+    gr.addColorStop(0.0,a.light); gr.addColorStop(0.65,a.light); gr.addColorStop(1.0,a.fur);
   }
   g.fillStyle=gr; g.fillRect(0,0,W,H);
   for(let i=0;i<2400;i++){
@@ -659,7 +759,6 @@ function lidCanvas(a){
   return c;
 }
 
-/* 眼球虹膜貼圖（支援圓瞳、貓豎瞳、牛橢圓瞳、羊橫向矩形瞳） */
 function eyeCanvas(a){
   const W=512,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(a.seed+3);
   g.fillStyle="#0e0906"; g.fillRect(0,0,W,H);
@@ -692,7 +791,7 @@ function eyeCanvas(a){
 
 function earCanvas(a,frontU,inner){
   const W=512,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(a.seed+5);
-  const backCol=a.key==="cow"?"#171514":(a.key==="sheep"?a.faceCol:((a.type==="big"||a.type==="lion")?"#150d08":a.furDark));
+  const backCol=a.key==="cow"?"#171514":(a.key==="sheep"?a.faceCol:((a.type==="big"||a.type==="lion")?"#150d08":(a.dog?a.fur:a.furDark)));
   const frontCol=a.key==="cow"?"#1F1C1A":(a.key==="sheep"?a.faceCol:a.fur);
   g.fillStyle=backCol; g.fillRect(0,0,W,H);
   for(const dx of [-W,0,W]){
@@ -719,30 +818,42 @@ function noseCanvas(a){
   g.fillStyle=a.nose; g.fillRect(0,0,W,W);
   for(let i=0;i<1800;i++){
     const x=r()*W,y=r()*W,rad=1.2+r()*2.4;
-    g.fillStyle=r()<0.5?rgba("#ffffff",a.key==="cow"?0.10:0.05):rgba("#2a0e0c",0.15);
+    g.fillStyle=r()<0.5?rgba("#ffffff",a.key==="cow"||a.dog?0.10:0.05):rgba("#2a0e0c",0.15);
     g.beginPath(); g.arc(x,y,rad,0,6.283); g.fill();
   }
   const q=g.createLinearGradient(0,0,0,W);
   q.addColorStop(0,rgba("#321814",a.key==="cow"?0.15:0.35));
-  q.addColorStop(0.5,rgba("#ffffff",a.key==="cow"?0.12:0.04));
+  q.addColorStop(0.5,rgba("#ffffff",a.key==="cow"||a.dog?0.16:0.04));
   q.addColorStop(1,rgba("#200c0a",a.key==="cow"?0.22:0.48));
   g.fillStyle=q; g.fillRect(0,0,W,W);
   return c;
 }
 
-/* ---------- 合併幾何工具 ---------- */
+/* ---------- 合併幾何工具（相容有/無索引幾何） ---------- */
 function mergeColorGeos(geos){
   let vTot=0, iTot=0;
-  for(const g of geos){ vTot+=g.attributes.position.count; iTot+=g.index.count; }
+  for(const g of geos){
+    const vc=g.attributes.position.count;
+    vTot+=vc; iTot+=(g.index?g.index.count:vc);
+  }
   const pos=new Float32Array(vTot*3), norm=new Float32Array(vTot*3), uv=new Float32Array(vTot*2), col=new Float32Array(vTot*3);
   const idx=vTot>65535?new Uint32Array(iTot):new Uint16Array(iTot);
   let vo=0, io=0;
   for(const g of geos){
-    const p=g.attributes.position.array, n=g.attributes.normal.array, u=g.attributes.uv.array, c=g.attributes.color.array, ix=g.index.array;
-    pos.set(p,vo*3); norm.set(n,vo*3); uv.set(u,vo*2); col.set(c,vo*3);
-    for(let k=0;k<ix.length;k++) idx[io+k]=ix[k]+vo;
-    vo+=g.attributes.position.count; io+=ix.length;
-    g.dispose();
+    const vc=g.attributes.position.count;
+    pos.set(g.attributes.position.array,vo*3);
+    norm.set(g.attributes.normal.array,vo*3);
+    uv.set(g.attributes.uv.array,vo*2);
+    col.set(g.attributes.color.array,vo*3);
+    if(g.index){
+      const ix=g.index.array;
+      for(let k=0;k<ix.length;k++) idx[io+k]=ix[k]+vo;
+      io+=ix.length;
+    }else{
+      for(let k=0;k<vc;k++) idx[io+k]=k+vo;
+      io+=vc;
+    }
+    vo+=vc; g.dispose();
   }
   const out=new THREE.BufferGeometry();
   out.setAttribute("position",new THREE.BufferAttribute(pos,3));
@@ -849,7 +960,7 @@ function makeLionManeGeo(a,F){
   return mergeColorGeos(geos);
 }
 
-/* ---------- 綿羊專屬：蓬鬆捲曲羊毛簇（頭頂瀏海、耳後兩頰與頸部） ---------- */
+/* ---------- 綿羊專屬：蓬鬆捲曲羊毛簇 ---------- */
 function woolCanvas(a){
   const W=256,H=256,c=mk(W,H),g=c.getContext("2d"),r=mul(99);
   g.fillStyle=a.fur; g.fillRect(0,0,W,H);
@@ -864,46 +975,46 @@ function woolCanvas(a){
 function makeSheepWoolGeo(F){
   const r=mul(409), geos=[];
   const puff=(x,y,z,rad,shade)=>{
-    const g=new THREE.IcosahedronGeometry(rad,1), P=g.attributes.position;
+    const g=new THREE.SphereGeometry(rad,10,8), P=g.attributes.position;
     const p1=r()*6.28, p2=r()*6.28;
     for(let i=0;i<P.count;i++){
       const vx=P.getX(i), vy=P.getY(i), vz=P.getZ(i);
-      const bump=0.82+0.24*Math.sin(vx*16+p1)*Math.cos(vy*16+p2)+0.12*Math.sin(vz*20+p1);
+      const bump=0.84+0.20*Math.sin(vx*18+p1)*Math.cos(vy*18+p2)+0.10*Math.sin(vz*22+p1);
       P.setXYZ(i,vx*bump,vy*bump,vz*bump);
     }
     g.translate(x,y,z);
     g.computeVertexNormals();
     const cols=new Float32Array(P.count*3);
-    const c=new THREE.Color().setHSL(0.10+(r()-0.5)*0.015, 0.22, shade);
+    const c=new THREE.Color().setHSL(0.10+(r()-0.5)*0.015, 0.20, shade);
     for(let i=0;i<P.count;i++){ cols[i*3]=c.r; cols[i*3+1]=c.g; cols[i*3+2]=c.b; }
     g.setAttribute("color",new THREE.BufferAttribute(cols,3));
     geos.push(g);
   };
-  // 1. 額頭蓬鬆羊毛瀏海（蓋過頭頂，中央微微垂下小羊毛團）
+  // 1. 額頭蓬鬆羊毛瀏海
   for(let i=0;i<48;i++){
     const u=(i/47)*2-1, th=u*1.25;
-    const x=Math.sin(th)*0.40+(r()-0.5)*0.06;
-    const y=0.29+Math.cos(th)*0.22-Math.exp(-x*x*12)*0.05+(r()-0.5)*0.05;
-    const z=surfZ(F.sdf,x*0.85,Math.min(0.45,y))-0.04+(r()-0.5)*0.08;
-    puff(x,y,z, 0.11+r()*0.055, 0.88+r()*0.09);
+    const x=Math.sin(th)*0.38+(r()-0.5)*0.05;
+    const y=0.29+Math.cos(th)*0.20-Math.exp(-x*x*12)*0.05+(r()-0.5)*0.04;
+    const z=surfZ(F.sdf,x*0.85,Math.min(0.42,y))-0.03+(r()-0.5)*0.06;
+    puff(x,y,z, 0.105+r()*0.045, 0.88+r()*0.09);
   }
-  // 2. 頭頂、後腦與兩側蓬鬆羊毛（避開雙耳根部）
+  // 2. 頭頂、後腦與兩側蓬鬆羊毛（避開臉部中央與耳根）
   for(let i=0;i<115;i++){
-    const th=r()*6.283, ph=0.25+r()*2.15;
-    const x=Math.sin(ph)*Math.cos(th)*0.52;
-    const y=Math.cos(ph)*0.44+0.12;
-    const z=Math.sin(ph)*Math.sin(th)*0.56-0.34;
-    if(z>-0.14 && Math.abs(x)<0.36 && y<0.26) continue;
-    if(Math.hypot(Math.abs(x)-0.43,y-0.17)<0.14 && Math.abs(z+0.22)<0.14) continue;
-    puff(x,y,z, 0.12+r()*0.065, 0.80+Math.max(0,y)*0.18+(r()-0.5)*0.08);
+    const th=r()*6.283, ph=0.25+r()*2.10;
+    const x=Math.sin(ph)*Math.cos(th)*0.49;
+    const y=Math.cos(ph)*0.43+0.12;
+    const z=Math.sin(ph)*Math.sin(th)*0.54-0.34;
+    if(z>-0.14 && Math.abs(x)<0.35 && y<0.25) continue;
+    if(Math.hypot(Math.abs(x)-0.40,y-0.11)<0.13 && Math.abs(z+0.20)<0.13) continue;
+    puff(x,y,z, 0.115+r()*0.055, 0.80+Math.max(0,y)*0.18+(r()-0.5)*0.08);
   }
-  // 3. 喉部／頸部圍巾感羊毛團
-  for(let i=0;i<36;i++){
-    const th=Math.PI+0.2+(i/35)*(Math.PI-0.4);
-    const x=Math.cos(th)*0.40+(r()-0.5)*0.05;
-    const y=-0.34+Math.sin(th)*0.18+(r()-0.5)*0.04;
-    const z=-0.26+(r()-0.5)*0.18;
-    puff(x,y,z, 0.13+r()*0.05, 0.72+(r()-0.5)*0.10);
+  // 3. 喉部圍巾感羊毛團
+  for(let i=0;i<32;i++){
+    const th=Math.PI+0.2+(i/31)*(Math.PI-0.4);
+    const x=Math.cos(th)*0.36+(r()-0.5)*0.04;
+    const y=-0.30+Math.sin(th)*0.14+(r()-0.5)*0.04;
+    const z=-0.30+(r()-0.5)*0.16;
+    puff(x,y,z, 0.11+r()*0.045, 0.76+(r()-0.5)*0.08);
   }
   return mergeColorGeos(geos);
 }
@@ -918,14 +1029,16 @@ function strandCanvas(){
   return c;
 }
 
-/* ---------- Instanced 殼層毛髮材質 ---------- */
+/* ---------- Instanced 殼層毛髮材質（新增 uEye 收斂眼周毛長，徹底解決破洞刺邊） ---------- */
 const VS=`
 attribute float aLayer;
-uniform float uLen,uGrav,uRuff; uniform vec4 uShort;
+uniform float uLen,uGrav,uRuff; uniform vec4 uShort,uEye;
 varying vec2 vUv; varying vec3 vPos; varying vec3 vN; varying vec3 vVN; varying float vLayer;
 void main(){
   vUv=uv; vPos=position; vN=normal; vLayer=aLayer;
   float len=uLen*mix(0.14,1.0,smoothstep(0.0,uShort.w,distance(position,uShort.xyz)));
+  vec3 symP=vec3(abs(position.x),position.y,position.z);
+  len*=mix(0.06,1.0,smoothstep(uEye.w*0.80,uEye.w*1.38,distance(symP,uEye.xyz)));
   len*=1.0+uRuff*smoothstep(0.26,0.56,abs(position.x))*smoothstep(0.14,-0.38,position.y);
   vec3 p=position+normal*len*aLayer; p.y-=uGrav*aLayer*aLayer;
   vec4 mvPos=vec4(p,1.0);
@@ -943,7 +1056,7 @@ varying vec2 vUv; varying vec3 vPos; varying vec3 vN; varying vec3 vVN; varying 
 void main(){
   vec3 col=texture2D(uMap,vUv).rgb;
   if(uUseFace>0.5){ vec2 fu=(vPos.xy-uRect.xy)/uRect.zw;
-    if(fu.x>0.0&&fu.x<1.0&&fu.y>0.0&&fu.y<1.0){ vec4 f=texture2D(uFace,fu); col=mix(col,f.rgb,f.a*smoothstep(0.02,0.38,vN.z)); } }
+    if(fu.x>0.0&&fu.x<1.0&&fu.y>0.0&&fu.y<1.0){ vec4 f=texture2D(uFace,fu); col=mix(col,f.rgb,f.a*smoothstep(0.02,0.34,vN.z)); } }
   vec2 suv=vUv*uTile;
   float s=texture2D(uStrand,suv).r;
   if(vLayer>0.001 && s<vLayer) discard;
@@ -974,6 +1087,7 @@ function furGroup(geo,o){
   const mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{
     uLen:{value:o.len}, uRuff:{value:o.ruff||0}, uGrav:{value:o.grav||0.004},
     uShort:{value:o.short||new THREE.Vector4(0,0,0,0.001)},
+    uEye:{value:o.eye||new THREE.Vector4(9,9,9,0.001)},
     uMap:{value:o.map}, uFace:{value:o.face||o.map}, uUseFace:{value:o.face?1:0}, uStrand:{value:STRAND},
     uRect:{value:new THREE.Vector4(FR.x0,FR.y0,FR.w,FR.h)}, uTile:{value:o.tile||new THREE.Vector2(68,34)}
   }});
@@ -990,9 +1104,11 @@ const CACHE={};
 function assets(a){
   if(CACHE[a.key]) return CACHE[a.key];
   const S=SHAPE[a.type], base=baseSDF(S), er=S.er;
-  const ex=S.eye[0], ey=S.eye[1], ez=surfZ(base,ex,ey)-er*0.86;
+  const ex=S.eye[0], ey=S.eye[1];
+  const depthK=(a.type==="cow"||a.type==="sheep"||a.type==="dog")?0.74:0.84;
+  const ez=surfZ(base,ex,ey)-er*depthK;
   const eyes=[[-ex,ey,ez],[ex,ey,ez]];
-  const sdf=p=>{ let d=base(p); for(const e of eyes) d=smax(d,-(Math.hypot(p[0]-e[0],p[1]-e[1],p[2]-e[2])-er*1.02),0.024); return d; };
+  const sdf=p=>{ let d=base(p); for(const e of eyes) d=smax(d,-(Math.hypot(p[0]-e[0],p[1]-e[1],p[2]-e[2])-er*1.03),0.036); return d; };
   const earY=S.earY!=null ? S.earY : surfY(sdf,S.earX,S.earZ)-0.048;
   const F={eye:S.eye,er,ez,eyes,noseY:S.nose,noseZ:surfZ(sdf,0,S.nose),padZ:surfZ(sdf,0,-0.20),ear:[S.earX,earY,S.earZ],sdf};
   const A={F,S,
@@ -1040,16 +1156,20 @@ function assets(a){
 function std(A,key,o){ return A.std[key]||(A.std[key]=new THREE.MeshStandardMaterial(Object.assign({roughness:0.8,metalness:0},o))); }
 
 function makeHead(key){
-  const a=ANIMALS[key]||ANIMALS.leopard, cat=a.type==="cat", lion=a.type==="lion", cow=a.type==="cow", sheep=a.type==="sheep", herb=!!a.herb;
+  const a=ANIMALS[key]||ANIMALS.leopard, cat=a.type==="cat", lion=a.type==="lion", dog=!!a.dog, cow=a.type==="cow", sheep=a.type==="sheep", herb=!!a.herb;
   const A=assets(a), F=A.F, er=F.er;
-  const ex=F.eye[0], ey=F.eye[1];
+  const ex=F.eye[0], ey=F.eye[1], ez=F.ez;
   const root=new THREE.Group(), inner=new THREE.Group(); root.add(inner);
   const add=(o,p,par)=>{ if(p) o.position.set(p[0],p[1],p[2]); (par||inner).add(o); return o; };
 
-  inner.add(furGroup(A.head,{map:A.body,face:A.face,len:a.furLen,layers:18,ruff:lion?1.0:(herb?0.4:1.65),grav:0.005,
-    short:new THREE.Vector4(0,-0.12,0.36,0.23),tile:new THREE.Vector2(68,34)}));
+  inner.add(furGroup(A.head,{
+    map:A.body, face:A.face, len:a.furLen, layers:18,
+    ruff:lion?1.0:(herb?0.25:(dog?0.85:1.65)), grav:0.005,
+    short:new THREE.Vector4(0,-0.12,dog?0.48:0.36,0.23),
+    eye:new THREE.Vector4(ex,ey,ez+er*0.45,er*1.32),
+    tile:new THREE.Vector2(68,34)
+  }));
 
-  // 獅子鬃毛
   if(a.mane){
     inner.add(furGroup(A.maneCore,{map:A.maneCoreT,len:0.04,layers:10,grav:0.02,tile:new THREE.Vector2(36,18)}));
     inner.add(new THREE.Mesh(A.maneGeo,new THREE.MeshStandardMaterial({
@@ -1057,25 +1177,23 @@ function makeHead(key){
     })));
   }
 
-  // 綿羊立體捲羊毛
   if(a.wool){
     inner.add(new THREE.Mesh(A.woolGeo,new THREE.MeshStandardMaterial({
       map:A.woolT, bumpMap:A.woolT, bumpScale:0.012, vertexColors:true, roughness:0.95, metalness:0.0
     })));
   }
 
-  // 乳牛彎角
   if(a.horns){
-    const hm=std(A,"horn",{map:A.hornT,roughness:0.46,metalness:0.04});
-    const hy=surfY(F.sdf,0.25,-0.20)-0.02;
-    add(new THREE.Mesh(A.hornL,hm),[-0.25,hy,-0.20]);
-    add(new THREE.Mesh(A.hornR,hm),[0.25,hy,-0.20]);
+    const hm=std(A,"horn",{map:A.hornT,roughness:0.44,metalness:0.04});
+    const hy=surfY(F.sdf,0.21,-0.16)-0.02;
+    add(new THREE.Mesh(A.hornL,hm),[-0.21,hy,-0.16]);
+    add(new THREE.Mesh(A.hornR,hm),[0.21,hy,-0.16]);
   }
 
   // 眼睛 + 毛皮眼皮 + 緊貼眼眶緣
-  const eyeM=std(A,"eye",{map:A.eyeT,roughness:0.32,emissive:0xffffff,emissiveMap:A.eyeT,emissiveIntensity:0.46});
+  const eyeM=std(A,"eye",{map:A.eyeT,roughness:0.30,emissive:0xffffff,emissiveMap:A.eyeT,emissiveIntensity:0.46});
   const cornea=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.03,metalness:0.05,clearcoat:1,clearcoatRoughness:0.04,transparent:true,opacity:0.14,depthWrite:false});
-  const lidM=std(A,"lid",{map:A.lidT,roughness:0.90,side:THREE.DoubleSide}), dark=std(A,"dark",{color:"#100905",roughness:0.55});
+  const lidM=std(A,"lid",{map:A.lidT,roughness:0.88,side:THREE.DoubleSide}), dark=std(A,"dark",{color:"#100905",roughness:0.55});
   const lids=[];
   const cap=Math.PI*0.48, lr=er*1.015;
   const capGeo=new THREE.SphereGeometry(lr,34,16,0,Math.PI*2,0,cap);
@@ -1083,7 +1201,7 @@ function makeHead(key){
     const e=F.eyes[idx], s=idx===0?-1:1;
     add(new THREE.Mesh(new THREE.SphereGeometry(er,40,28),eyeM),e);
     add(new THREE.Mesh(new THREE.SphereGeometry(er*1.022,40,28),cornea),e);
-    const rim=add(new THREE.Mesh(new THREE.TorusGeometry(er*0.97,0.010,10,40),dark),[e[0],e[1],e[2]+er*0.24]);
+    const rim=add(new THREE.Mesh(new THREE.TorusGeometry(er*0.97,0.011,10,40),dark),[e[0],e[1],e[2]+er*0.30]);
     rim.rotation.z=s*-0.08;
     const mkLid=()=>{
       const L=add(new THREE.Group(),e);
@@ -1095,15 +1213,20 @@ function makeHead(key){
     mkLid().rotation.x=Math.PI+0.48;
   }
 
-  // 立體鼻鏡（乳牛採寬大粉紅濕潤鼻鏡＋外張鼻孔；綿羊採柔和斜縫鼻孔）
+  // 立體鼻鏡
   { if(!A.noseGeo) A.noseGeo=makeNoseGeo(a.type);
-    const n=add(new THREE.Mesh(A.noseGeo,std(A,"nose",{map:A.noseT,bumpMap:A.noseT,bumpScale:0.007,roughness:cow?0.28:0.52})),[0,F.noseY,F.noseZ+(lion||cow?0.008:0.005)]);
-    n.rotation.x=cow?-0.22:-0.35;
+    const n=add(new THREE.Mesh(A.noseGeo,std(A,"nose",{map:A.noseT,bumpMap:A.noseT,bumpScale:0.007,roughness:cow||dog?0.24:0.52})),[0,F.noseY,F.noseZ+(lion||cow||dog?0.008:0.005)]);
+    n.rotation.x=cow?-0.18:(dog?-0.25:-0.35);
     if(cow){
       for(const s of [-1,1]){
-        const ns=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dark),[s*0.092,F.noseY+0.008,F.noseZ+0.042]);
-        ns.scale.set(0.030,0.022,0.020);
+        const ns=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dark),[s*0.090,F.noseY+0.008,F.noseZ+0.038]);
+        ns.scale.set(0.028,0.020,0.018);
         ns.rotation.set(0.15,s*-0.25,s*0.32);
+      }
+    }else if(dog){
+      for(const s of [-1,1]){
+        const ns=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),dark),[s*0.044,F.noseY-0.010,F.noseZ+0.024]);
+        ns.scale.set(0.018,0.014,0.016);
       }
     }else if(sheep){
       for(const s of [-1,1]){
@@ -1120,26 +1243,28 @@ function makeHead(key){
     }
   }
 
-  // 口腔與自然漸層下顎
+  // 口腔與自然下顎（乳牛、綿羊、狗狗下顎往內收且扁平自然，不凸出成白藥丸）
   const pz=F.padZ;
-  add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),std(A,"mouth",{color:"#361216"})),[0,-0.285,pz-0.16]).scale.set(cow?0.16:0.145,0.09,0.12);
-  const jaw=add(new THREE.Group(),[0,cow?-0.275:-0.262,pz-0.19]);
+  add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),std(A,"mouth",{color:"#361216"})),[0,-0.265,pz-0.20]).scale.set(0.140,0.085,0.12);
+  const jawZ=(cow||sheep||dog)?(pz-0.24):(pz-0.19);
+  const jawY=(cow||sheep||dog)?-0.245:-0.262;
+  const jaw=add(new THREE.Group(),[0,jawY,jawZ]);
   { const g=new THREE.SphereGeometry(1,48,24);
-    g.scale(cow?0.195:(sheep?0.140:0.180), 0.080, cow?0.220:0.200);
-    g.translate(0,-0.040,0.015);
-    jaw.add(furGroup(g,{map:A.jawT,len:a.furLen*0.55,layers:8,tile:new THREE.Vector2(28,14)})); }
-  add(new THREE.Mesh(new THREE.SphereGeometry(1,20,12),std(A,"tongue",{color:"#d86d7a",roughness:0.50})),[0,-0.004,0.015],jaw).scale.set(0.082,0.024,0.082);
+    g.scale(cow?0.165:(sheep?0.125:(dog?0.128:0.180)), (cow||sheep||dog)?0.056:0.080, (cow||sheep||dog)?0.168:0.200);
+    g.translate(0,(cow||sheep||dog)?-0.026:-0.040,0.015);
+    jaw.add(furGroup(g,{map:A.jawT,len:a.furLen*0.50,layers:8,tile:new THREE.Vector2(28,14)})); }
+  add(new THREE.Mesh(new THREE.SphereGeometry(1,20,12),std(A,"tongue",{color:"#d86d7a",roughness:0.50})),[0,-0.004,0.015],jaw).scale.set(0.078,0.022,0.078);
   const tooth=std(A,"tooth",{color:"#f5efe0",roughness:0.32});
   if(!cat&&!herb){
-    const cone=new THREE.ConeGeometry(0.015,0.068,10);
+    const cone=new THREE.ConeGeometry(dog?0.012:0.015,dog?0.050:0.068,10);
     for(const s of [-1,1]){
-      add(new THREE.Mesh(cone,tooth),[s*0.058,-0.282,pz-0.05]).rotation.x=Math.PI;
-      add(new THREE.Mesh(cone,tooth),[s*0.052,0.006,0.092],jaw).scale.setScalar(0.78);
+      add(new THREE.Mesh(cone,tooth),[s*0.054,-0.258,jawZ+0.12]).rotation.x=Math.PI;
+      add(new THREE.Mesh(cone,tooth),[s*0.048,0.006,0.075],jaw).scale.setScalar(0.75);
     }
   }
 
-  // 鬍鬚（草食動物乳牛與綿羊不長貓科長鬍鬚）
-  if(!herb){
+  // 鬍鬚（貓科長鬍鬚；牛羊無；狗狗僅保留非常短細的吻部感應毛或略去）
+  if(!herb&&!dog){
     const wm=new THREE.MeshBasicMaterial({color:0xf5f1e8,transparent:true,opacity:0.70});
     const bm=new THREE.MeshBasicMaterial({color:0xf5f1e8,transparent:true,opacity:0.28});
     for(const s of [-1,1]){
@@ -1169,22 +1294,34 @@ function makeHead(key){
     }
   }
 
-  // 耳朵（支援全部動物 1~2 秒微幅自然擺動）
+  // 耳朵（黃金獵犬採垂墜獵犬耳，其餘依動物類型塑形；全部支援 1~2 秒微擺動）
   const E=F.ear;
-  if(!A.earGeo) A.earGeo=makeEarGeo(a.type);
-  if(!A.earT){
-    const innerCol=(cat||herb)?"#E8B0AC":rgba(a.light,0.88);
-    A.earT=tex(earCanvas(a,0.25,innerCol),true);
-  }
   const ears=[];
-  for(const s of [-1,1]){
-    const e=add(new THREE.Group(),[s*E[0],E[1]-(lion?0.022:0),E[2]]);
-    e.add(furGroup(A.earGeo,{map:A.earT,len:herb?0.010:0.015,layers:10,tile:new THREE.Vector2(20,14)}));
-    const rx=herb?0.16:-0.12;
-    const ry=herb?(-s*0.26):(s*0.22);
-    const rz=-s*(cow?1.32:(sheep?1.88:(cat?0.34:(lion?0.52:0.46))));
-    e.rotation.set(rx,ry,rz);
-    ears.push({g:e, s, rx, ry, rz, twitch:lion?0.13:(herb?0.18:0.16)});
+  if(a.earStyle==="flop"){
+    if(!A.earT) A.earT=tex(earCanvas(a,0.25,rgba(a.furDark,0.55)),true);
+    for(const s of [-1,1]){
+      const geo=makeFlopEarGeo(s);
+      const e=add(new THREE.Group(),[s*0.36,0.22,-0.16]);
+      e.add(furGroup(geo,{map:A.earT,len:0.018,layers:10,tile:new THREE.Vector2(20,14)}));
+      const rx=0.06, ry=s*0.16, rz=s*0.14;
+      e.rotation.set(rx,ry,rz);
+      ears.push({g:e, s, rx, ry, rz, twitch:0.14, flop:true});
+    }
+  }else{
+    if(!A.earGeo) A.earGeo=makeEarGeo(a.type);
+    if(!A.earT){
+      const innerCol=(cat||herb)?"#E8B0AC":(dog?rgba(a.light,0.90):rgba(a.light,0.88));
+      A.earT=tex(earCanvas(a,0.25,innerCol),true);
+    }
+    for(const s of [-1,1]){
+      const e=add(new THREE.Group(),[s*E[0],E[1]-(lion?0.022:0),E[2]]);
+      e.add(furGroup(A.earGeo,{map:A.earT,len:herb?0.010:0.015,layers:10,tile:new THREE.Vector2(20,14)}));
+      const rx=herb?0.14:(dog?-0.18:-0.12);
+      const ry=herb?(-s*0.24):(s*(dog?0.26:0.22));
+      const rz=-s*(cow?1.48:(sheep?1.88:(dog?0.26:(cat?0.34:(lion?0.52:0.46)))));
+      e.rotation.set(rx,ry,rz);
+      ears.push({g:e, s, rx, ry, rz, twitch:lion?0.13:(herb?0.18:0.16), flop:false});
+    }
   }
 
   if(a.collar){
@@ -1218,7 +1355,11 @@ function setExpr(h,openA,openB,jaw,tSec){
       }
       const idle=Math.sin(tSec*1.5+(ear.s>0?0.9:0))*0.022;
       const amt=flick*ear.twitch+idle;
-      ear.g.rotation.set(ear.rx+amt*0.35, ear.ry-ear.s*amt*0.45, ear.rz+ear.s*amt);
+      if(ear.flop){
+        ear.g.rotation.set(ear.rx+Math.abs(amt)*0.20, ear.ry, ear.rz+ear.s*Math.abs(amt)*0.85);
+      }else{
+        ear.g.rotation.set(ear.rx+amt*0.35, ear.ry-ear.s*amt*0.45, ear.rz+ear.s*amt);
+      }
     }
   }
 }
